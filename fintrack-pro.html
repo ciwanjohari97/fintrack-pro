@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FinTrack Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'DM Sans',sans-serif;background:#F5F5F3;color:#1C1C1A;min-height:100vh;overflow-x:hidden;font-size:14px}
+:root{
+  --bg:#F5F5F3;--surf:#FFF;--surf2:#EFEFED;--surf3:#E8E8E5;
+  --b1:#E4E4E0;--b2:#CCCCC6;--b3:#ADADAA;
+  --t1:#1C1C1A;--t2:#6A6A64;--t3:#9A9A93;
+  --green:#25754A;--gbg:#EAF4EE;
+  --red:#C0392B;--rbg:#FBECEA;
+  --blue:#2155A3;--bbg:#EBF0FB;
+  --amber:#8A5C10;--ambg:#FBF2E2;
+  --purple:#5545A5;--pbg:#EEEDFB;
+  --r8:8px;--r12:12px;--r16:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.05);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.10);
+  --nav:56px;--hdr:52px;
+}
+/* ── TYPE ── */
+.f10{font-size:10px}.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f15{font-size:15px}.f16{font-size:16px}
+.w5{font-weight:500}.w6{font-weight:600}
+.mono{font-family:'DM Mono',monospace}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* ── LAYOUT ── */
+#loginWrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;background:var(--bg)}
+#appWrap{display:flex;flex-direction:column;min-height:100vh}
+.content{flex:1;overflow-y:auto;padding:12px 12px calc(var(--nav)+16px)}
+.page{display:none}.page.active{display:block}
+/* ── LOGIN ── */
+.login-logo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+.logo-icon{width:54px;height:54px;background:#1C1C1A;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.logo-icon i{color:#fff;font-size:26px}
+.login-card{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r16);padding:22px;width:100%;max-width:380px}
+.pending-card{background:var(--ambg);border:1px solid #E8C87A;border-radius:var(--r16);padding:22px;text-align:center;max-width:380px;width:100%;margin-bottom:14px}
+/* ── HEADER ── */
+.header{height:var(--hdr);background:var(--surf);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:40}
+.hdr-logo{display:flex;align-items:center;gap:8px}
+.hdr-logo-icon{width:26px;height:26px;background:#1C1C1A;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.hdr-logo-icon i{color:#fff;font-size:14px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.month-chip{display:flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--b1);border-radius:var(--r8);font-size:12px;font-weight:500;cursor:pointer;background:var(--surf);white-space:nowrap}
+.av-btn{width:30px;height:30px;border-radius:50%;background:#1C1C1A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;border:none}
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:var(--surf);border-top:1px solid var(--b1);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom,0)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--t3);padding:6px 2px;min-width:0;transition:color .15s}
+.nb.active{color:var(--t1)}.nb i{font-size:20px;line-height:1}
+.nb span{font-size:9px;font-weight:500;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52px}
+/* ── SIDEBAR ── */
+.sidebar{display:none;width:210px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--b1);height:100vh;position:sticky;top:0;flex-direction:column;overflow-y:auto}
+.sb-head{height:var(--hdr);display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--b1)}
+.sb-head-icon{width:26px;height:26px;background:#1C1C1A;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.sb-head-icon i{color:#fff;font-size:14px}
+.sb-user{padding:12px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.sb-av{width:32px;height:32px;border-radius:50%;background:#1C1C1A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.sb-nav{flex:1;padding:6px 0}
+.sbi{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13px;cursor:pointer;color:var(--t2);border:none;background:none;width:100%;text-align:left;transition:all .15s}
+.sbi i{font-size:17px;width:18px;flex-shrink:0}
+.sbi:hover{background:var(--surf2);color:var(--t1)}
+.sbi.active{color:var(--t1);font-weight:500;background:var(--surf2)}
+.sbi .dot{width:6px;height:6px;background:var(--red);border-radius:50%;position:absolute;right:12px}
+.sb-foot{border-top:1px solid var(--b1);padding:6px 0}
+/* ── DRAWER ── */
+.dr-ov{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:60;display:none}
+.dr-ov.open{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:240px;background:var(--surf);z-index:61;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.dr-head{padding:52px 16px 16px;border-bottom:1px solid var(--b1)}
+.dr-av{width:44px;height:44px;border-radius:50%;background:#1C1C1A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-bottom:10px}
+.dr-item{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:13px;cursor:pointer;border:none;background:none;width:100%;text-align:left;border-bottom:1px solid var(--b1);color:var(--t1)}
+.dr-item i{font-size:16px;color:var(--t2)}.dr-item:hover{background:var(--surf2)}
+.dr-item.danger{color:var(--red)}.dr-item.danger i{color:var(--red)}
+/* ── SHEET ── */
+.sov{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:70;display:none;align-items:flex-end;justify-content:center}
+.sov.open{display:flex}
+.sheet{background:var(--surf);border-radius:18px 18px 0 0;width:100%;max-height:93vh;overflow-y:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0))}
+.sh{width:34px;height:4px;background:var(--b2);border-radius:2px;margin:10px auto 14px}
+.s-title{font-size:15px;font-weight:600;margin-bottom:14px}
+/* ── CARD ── */
+.card{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r16);overflow:hidden}
+.cp{padding:14px}
+/* ── SUMMARY STRIP ── */
+.ss{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sc{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r12);padding:12px}
+.sl{font-size:10px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv{font-size:17px;font-weight:600;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss2{font-size:10px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap}
+.bg-green{background:var(--gbg);color:var(--green)}.bg-red{background:var(--rbg);color:var(--red)}
+.bg-blue{background:var(--bbg);color:var(--blue)}.bg-amber{background:var(--ambg);color:var(--amber)}
+.bg-purple{background:var(--pbg);color:var(--purple)}.bg-gray{background:var(--surf2);color:var(--t2)}
+/* ── BUTTON ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--r8);border:1px solid var(--b1);background:var(--surf);color:var(--t1);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:36px;transition:background .12s}
+.btn:active{transform:scale(.97)}.btn:hover{background:var(--surf2)}
+.btn-p{background:#1C1C1A;color:#fff;border-color:#1C1C1A}.btn-p:hover{background:#333}
+.btn-sm{padding:5px 10px;font-size:12px;min-height:30px}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:var(--r8)}
+.btn-danger{background:var(--rbg);color:var(--red);border-color:transparent}
+.btn-success{background:var(--gbg);color:var(--green);border-color:transparent}
+.btn-block{width:100%;justify-content:center}
+.fab{position:fixed;bottom:calc(var(--nav)+14px);right:14px;width:50px;height:50px;border-radius:50%;background:#1C1C1A;color:#fff;border:none;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);cursor:pointer;font-size:24px;z-index:39}
+.fab:active{transform:scale(.91)}
+/* ── FORM ── */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fg:last-child{margin-bottom:0}
+.fl{font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.3px;text-transform:uppercase}
+.fi{height:40px;padding:0 11px;border:1px solid var(--b1);border-radius:var(--r8);background:var(--surf);color:var(--t1);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;outline:none;transition:border .12s}
+.fi:focus{border-color:var(--t1)}.fi::placeholder{color:var(--t3)}
+.fi-ta{height:auto;min-height:68px;padding:9px 11px;resize:none}
+.fi-sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236A6A64' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.err{color:var(--red);font-size:11px;margin-top:6px;display:none}
+.reg-sec{background:var(--surf2);border-radius:var(--r8);padding:10px 12px;margin-bottom:10px}
+.reg-sec-title{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+/* ── PROGRESS ── */
+.prog{height:5px;background:var(--surf2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--surf2);border-radius:var(--r8);padding:3px;margin-bottom:12px;overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:fit-content;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:500;border:none;background:none;color:var(--t2);cursor:pointer;white-space:nowrap;transition:all .15s;text-align:center}
+.tab.active{background:var(--surf);color:var(--t1);box-shadow:var(--shadow)}
+/* ── SECTION HDR ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sec-title{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.7px}
+/* ── ALERT ── */
+.alert{padding:10px 12px;border-radius:var(--r8);font-size:12px;display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;line-height:1.5}
+.alert i{font-size:15px;flex-shrink:0}
+.a-warn{background:var(--ambg);color:var(--amber)}.a-info{background:var(--bbg);color:var(--blue)}
+.a-danger{background:var(--rbg);color:var(--red)}.a-success{background:var(--gbg);color:var(--green)}
+/* ── CHECKLIST TABLE ── */
+.cl-wrap{border-radius:var(--r16);overflow:hidden;border:1px solid var(--b1)}
+.cl-tbl{width:100%;border-collapse:collapse}
+.cl-tbl thead th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--b1);background:var(--surf2);white-space:nowrap;text-align:left}
+.cl-tbl thead th.ra{text-align:right}.cl-tbl thead th.ca{text-align:center}
+.cl-row{border-bottom:1px solid var(--b1);background:var(--surf)}
+.cl-row:last-child{border-bottom:none}.cl-row.done{opacity:.55}.cl-row:hover{background:var(--surf2)}
+.cl-td{padding:9px 10px;vertical-align:middle}
+.cl-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.cl-name.struck{text-decoration:line-through;color:var(--t3)}
+.cl-in{width:80px;border:1px solid transparent;border-radius:5px;background:transparent;font-family:'DM Mono',monospace;font-size:12px;color:var(--t1);padding:3px 5px;text-align:right;transition:border .12s;outline:none}
+.cl-in:focus{border-color:var(--b2);background:var(--surf)}
+.cl-rem-in{width:100%;border:1px solid transparent;border-radius:5px;background:transparent;font-size:11px;color:var(--t2);padding:3px 6px;transition:border .12s;outline:none;font-family:'DM Sans',sans-serif}
+.cl-rem-in:focus{border-color:var(--b2);background:var(--surf)}
+.chk{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--b2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;background:var(--surf)}
+.chk.on{background:#1C1C1A;border-color:#1C1C1A;color:#fff}.chk i{font-size:12px}
+/* ── CL SUMMARY ── */
+.cl-sum{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r16);margin-top:10px;overflow:hidden}
+.cl-sum-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--b1)}
+.cl-sum-row:last-child{border-bottom:none}
+.cl-sum-lbl{font-size:12px;color:var(--t2);font-weight:500}
+.cl-sum-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}
+.salary-in{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--green);border:1px solid transparent;border-radius:5px;background:transparent;text-align:right;width:120px;padding:2px 4px;outline:none}
+.salary-in:focus{border-color:var(--b2);background:var(--surf)}
+/* ── EXCEL UPLOAD ── */
+.xl-dz{border:1.5px dashed var(--b2);border-radius:var(--r12);padding:20px 16px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surf2);position:relative}
+.xl-dz:hover,.xl-dz.over{border-color:var(--blue);background:var(--bbg)}
+.xl-dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.xl-dz i{font-size:28px;color:var(--t3);display:block;margin-bottom:6px}
+.xl-dz p{font-size:13px;font-weight:500;color:var(--t2)}.xl-dz span{font-size:11px;color:var(--t3)}
+.xl-pw{max-height:240px;overflow-y:auto;border-radius:var(--r8);border:1px solid var(--b1);margin-top:10px}
+.xl-pt{width:100%;border-collapse:collapse;font-size:12px}
+.xl-pt thead th{position:sticky;top:0;background:var(--surf2);padding:7px 10px;text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);border-bottom:1px solid var(--b1)}
+.xl-pt thead th.ra{text-align:right}
+.xl-pt tbody tr{border-bottom:1px solid var(--b1)}.xl-pt tbody tr:last-child{border-bottom:none}
+.xl-pt tbody tr:hover{background:var(--surf2)}
+.xl-pt td{padding:7px 10px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.xl-pt td.ra{text-align:right;font-family:'DM Mono',monospace}
+.xchk{width:18px;height:18px;border-radius:3px;border:1.5px solid var(--b2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--surf);transition:all .12s;flex-shrink:0}
+.xchk.on{background:#1C1C1A;border-color:#1C1C1A;color:#fff}.xchk i{font-size:10px}
+.xl-fi{background:var(--gbg);border:1px solid #9FD4B0;border-radius:var(--r8);padding:8px 12px;display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--green)}
+.xl-fi i{font-size:16px;flex-shrink:0}
+/* ── GOAL CARD ── */
+.goal-card{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r16);padding:14px;margin-bottom:10px}
+/* ── SUGGESTIONS ── */
+.sug-card{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r12);padding:14px;margin-bottom:10px;border-left:3px solid var(--b2)}
+.sug-icon{width:34px;height:34px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* ── ADMIN ── */
+.user-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--b1)}
+.user-row:last-child{border-bottom:none}
+.user-av{width:34px;height:34px;border-radius:50%;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;color:var(--t1)}
+/* ── REPORT PAGE ── */
+.rpt-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.rpt-tbl th{text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--b1);background:var(--surf2)}
+.rpt-tbl th.ra{text-align:right}
+.rpt-tbl td{padding:9px 10px;border-bottom:1px solid var(--b1);font-size:13px;vertical-align:middle}
+.rpt-tbl tr:last-child td{border-bottom:none}
+.rpt-tbl td.ra{text-align:right;font-family:'DM Mono',monospace}
+/* ── RESPONSIVE ── */
+@media(min-width:600px){
+  .ss{grid-template-columns:repeat(4,1fr)}
+  .content{padding:14px 16px calc(var(--nav)+14px)}
+}
+@media(orientation:landscape)and(max-height:520px){
+  :root{--nav:46px;--hdr:44px}
+  .nb span{display:none}.nb i{font-size:21px}
+  .content{padding:8px 14px calc(var(--nav)+8px)}
+  .ss{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:768px){
+  #appWrap{flex-direction:row}
+  .bnav{display:none}.sidebar{display:flex}.header{display:none}.fab{display:none}
+  .content{height:calc(100vh - var(--hdr));overflow-y:auto;padding-bottom:14px}
+  .pg-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0;margin-bottom:0}
+  .pg-hdr-title{font-size:16px;font-weight:600}
+  .d-add{display:inline-flex}
+  .sov{align-items:center}.sheet{border-radius:var(--r16);max-width:460px;align-self:center}
+}
+.pg-hdr{display:none}.d-add{display:none}
+/* ── ADMIN USER DETAIL ── */
+.det-cell{padding:10px 12px;border-bottom:1px solid var(--b1);border-right:1px solid var(--b1)}
+.det-cell:nth-child(even){border-right:none}
+.det-cell:nth-last-child(-n+2){border-bottom:none}
+.det-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.det-val{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ── UTIL ── */
+.flex{display:flex;align-items:center}.flex-b{display:flex;align-items:center;justify-content:space-between}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}
+.mb4{margin-bottom:4px}.mb6{margin-bottom:6px}.mb8{margin-bottom:8px}.mb10{margin-bottom:10px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.divider{height:1px;background:var(--b1);margin:10px 0}
+
+/* ══ PRINT STYLES ══════════════════════ */
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:12px;color:#000}
+  .no-print,.bnav,.sidebar,.header,.fab,.sov,.dr-ov,.drawer{display:none!important}
+  #appWrap{display:block}
+  .content{height:auto;overflow:visible;padding:0}
+  .page{display:none!important}
+  #page-reports.active,#page-reports.print-active{display:block!important}
+  @page{size:A4 portrait;margin:16mm 14mm}
+  .print-header{display:flex!important}
+  .card,.cl-wrap,.cl-sum,.rpt-tbl-wrap{break-inside:avoid;page-break-inside:avoid}
+  .ss{grid-template-columns:repeat(4,1fr)!important}
+  .sc{border:1px solid #ddd!important;border-radius:6px}
+  .cl-tbl,.rpt-tbl{font-size:11px}
+  .cl-tbl thead th,.rpt-tbl th{background:#f5f5f5!important;color:#666}
+  .cl-in,.cl-rem-in,.salary-in{border:none!important;background:transparent!important}
+  .chk,.chk.on{border:1px solid #999!important}
+  .chk.on::after{content:'✓';font-size:11px}
+  .chk i{display:none}
+  .btn,.btn-p,.btn-sm,.btn-icon,.fab,.no-print{display:none!important}
+  .print-only{display:block!important}
+  h2.print-month{font-size:16px;font-weight:600;margin-bottom:12px;border-bottom:2px solid #1C1C1A;padding-bottom:6px}
+}
+.print-header{display:none;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1C1C1A}
+.print-only{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════ -->
+<div id="loginWrap">
+  <div class="login-logo-wrap">
+    <div class="logo-icon"><i class="ti ti-chart-pie"></i></div>
+    <p style="font-size:22px;font-weight:600;letter-spacing:-.5px">FinTrack Pro</p>
+    <p style="font-size:13px;color:var(--t3);margin-top:2px">Sistem Tracker Kewangan Bulanan</p>
+  </div>
+  <div id="pendingCard" class="pending-card" style="display:none">
+    <i class="ti ti-clock" style="font-size:32px;color:var(--amber);display:block;margin-bottom:10px"></i>
+    <p class="f15 w6" style="margin-bottom:6px">Menunggu Kelulusan</p>
+    <p class="f12 t2" style="line-height:1.6">Akaun anda menunggu kelulusan Superadmin sebelum boleh log masuk.</p>
+    <button class="btn btn-block" style="margin-top:14px" onclick="hidePending()"><i class="ti ti-arrow-left"></i> Kembali</button>
+  </div>
+  <div id="loginCard" class="login-card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--surf2);border-radius:var(--r8);padding:3px;margin-bottom:18px">
+      <button class="tab active" id="tabLogin" onclick="switchAuth('login')">Log Masuk</button>
+      <button class="tab" id="tabReg" onclick="switchAuth('register')">Daftar</button>
+    </div>
+    <div id="formLogin">
+      <div class="fg"><label class="fl">E-mel</label><input class="fi" type="email" id="lEmail" placeholder="email@domain.com" autocomplete="email"></div>
+      <div class="fg"><label class="fl">Kata Laluan</label><input class="fi" type="password" id="lPass" placeholder="••••••••" autocomplete="current-password"></div>
+      <p class="err" id="lErr"></p>
+      <button class="btn btn-p btn-block" id="lBtn" style="margin-top:10px" onclick="doLogin()"><i class="ti ti-login"></i> Log Masuk</button>
+    </div>
+    <div id="formReg" style="display:none">
+      <div class="reg-sec">
+        <p class="reg-sec-title">Maklumat Peribadi</p>
+        <div class="fg"><label class="fl">Nama Penuh <span style="color:var(--red)">*</span></label><input class="fi" type="text" id="rName" placeholder="Nama penuh mengikut IC"></div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">No. IC <span style="color:var(--red)">*</span></label><input class="fi" type="text" id="rIC" placeholder="XXXXXX-XX-XXXX" maxlength="14" oninput="formatIC(this)" inputmode="numeric"></div>
+          <div class="fg"><label class="fl">No. Telefon</label><input class="fi" type="tel" id="rPhone" placeholder="01X-XXXXXXX"></div>
+        </div>
+      </div>
+      <div class="reg-sec">
+        <p class="reg-sec-title">Maklumat Akaun</p>
+        <div class="fg"><label class="fl">E-mel <span style="color:var(--red)">*</span></label><input class="fi" type="email" id="rEmail" placeholder="email@domain.com"></div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Kata Laluan <span style="color:var(--red)">*</span></label><input class="fi" type="password" id="rPass" placeholder="Min 8 aksara"></div>
+          <div class="fg"><label class="fl">Sahkan <span style="color:var(--red)">*</span></label><input class="fi" type="password" id="rPass2" placeholder="Ulang"></div>
+        </div>
+      </div>
+      <div class="reg-sec">
+        <p class="reg-sec-title">Kewangan</p>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Pendapatan Sasaran (RM)</label><input class="fi mono" type="number" id="rIncome" placeholder="5000"></div>
+          <div class="fg"><label class="fl">Mata Wang</label>
+            <select class="fi fi-sel" id="rCur"><option value="RM">RM — Ringgit</option><option value="USD">USD</option><option value="SGD">SGD</option></select>
+          </div>
+        </div>
+      </div>
+      <p class="err" id="rErr"></p>
+      <button class="btn btn-p btn-block" id="rBtn" onclick="doRegister()"><i class="ti ti-user-plus"></i> Hantar Permohonan</button>
+      <p class="f11 t3" style="text-align:center;margin-top:10px;line-height:1.5">Akaun perlu diluluskan Superadmin sebelum boleh log masuk.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ════════════════════════════ -->
+<div id="appWrap" style="display:none">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-head-icon"><i class="ti ti-chart-pie"></i></div>
+      <span class="w6 f15" style="letter-spacing:-.2px">FinTrack Pro</span>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" id="sbAv">A</div>
+      <div style="min-width:0"><p class="trunc w5 f13" id="sbName">—</p><p class="trunc t3 f11" id="sbRole">—</p></div>
+    </div>
+    <div class="sb-nav" id="sbNav"></div>
+    <div class="sb-foot">
+      <button class="sbi" style="color:var(--red)" onclick="doLogout()"><i class="ti ti-logout" style="color:var(--red)"></i> Log Keluar</button>
+    </div>
+  </nav>
+
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+    <!-- MOBILE HEADER -->
+    <header class="header">
+      <div class="hdr-logo">
+        <div class="hdr-logo-icon"><i class="ti ti-chart-pie"></i></div>
+        <span class="w6 f15" style="letter-spacing:-.2px">FinTrack Pro</span>
+      </div>
+      <div class="hdr-right">
+        <div class="month-chip" onclick="openS('sMonth')">
+          <i class="ti ti-calendar" style="font-size:12px"></i>
+          <span id="mLabelMob">Jun 2025</span>
+          <i class="ti ti-chevron-down" style="font-size:10px"></i>
+        </div>
+        <button class="av-btn" id="hdrAv" onclick="openDrawer()">A</button>
+      </div>
+    </header>
+    <!-- DESKTOP PG HDR -->
+    <div class="pg-hdr" id="pgHdr">
+      <h1 class="pg-hdr-title" id="pgTitle">Dashboard</h1>
+      <div class="flex gap8">
+        <div class="month-chip" onclick="openS('sMonth')" style="cursor:pointer">
+          <i class="ti ti-calendar" style="font-size:12px"></i>
+          <span id="mLabelDesk">Jun 2025</span>
+        </div>
+        <button class="btn btn-p d-add" id="deskAddBtn" onclick="openS('sAddCL')"><i class="ti ti-plus"></i> Tambah Item</button>
+      </div>
+    </div>
+
+    <div class="content" id="mainContent">
+
+      <!-- ① DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="ss" id="sumStrip"></div>
+        <div class="mb12">
+          <div class="sec-hdr"><span class="sec-title">Status Komitmen Bulan Ini</span></div>
+          <div class="card"><div class="cp" style="padding-bottom:8px">
+            <div style="height:160px"><canvas id="cBar" role="img" aria-label="Bar chart komitmen"></canvas></div>
+          </div></div>
+        </div>
+        <div class="mb12">
+          <div class="sec-hdr"><span class="sec-title">Pembahagian Perbelanjaan</span></div>
+          <div class="card"><div class="cp">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="height:120px;width:120px;flex-shrink:0"><canvas id="cDonut" role="img" aria-label="Donut perbelanjaan"></canvas></div>
+              <div id="donutLeg" style="flex:1;min-width:0"></div>
+            </div>
+          </div></div>
+        </div>
+        <div id="alertsSec" class="mb8"></div>
+        <div class="sec-hdr"><span class="sec-title">Item Belum Selesai</span></div>
+        <div class="card" id="pendingItems" style="overflow:hidden"></div>
+      </div>
+
+      <!-- ② SENARAI SEMAK -->
+      <div id="page-checklist" class="page">
+        <!-- month/year selector for checklist -->
+        <div class="card mb10"><div class="cp" style="padding:10px 14px">
+          <div class="flex-b">
+            <div class="flex gap8">
+              <div class="fg" style="margin-bottom:0">
+                <label class="fl" style="margin-bottom:3px">Bulan</label>
+                <select class="fi fi-sel" id="clMonthSel" onchange="onCLMonthChange()" style="height:34px;font-size:12px;padding:0 28px 0 8px">
+                  <option value="0">Januari</option><option value="1">Februari</option><option value="2">Mac</option>
+                  <option value="3">April</option><option value="4">Mei</option><option value="5">Jun</option>
+                  <option value="6">Julai</option><option value="7">Ogos</option><option value="8">September</option>
+                  <option value="9">Oktober</option><option value="10">November</option><option value="11">Disember</option>
+                </select>
+              </div>
+              <div class="fg" style="margin-bottom:0">
+                <label class="fl" style="margin-bottom:3px">Tahun</label>
+                <select class="fi fi-sel" id="clYearSel" onchange="onCLMonthChange()" style="height:34px;font-size:12px;padding:0 28px 0 8px">
+                  <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap6">
+              <button class="btn btn-sm" onclick="openS('sImportXL')" title="Import Excel"><i class="ti ti-file-spreadsheet" style="color:var(--green)"></i> Import</button>
+              <button class="btn btn-sm" onclick="downloadTemplate()" title="Muat turun template"><i class="ti ti-download" style="color:var(--blue)"></i> Template</button>
+              <button class="btn btn-sm btn-p" onclick="openS('sAddCL')"><i class="ti ti-plus"></i> Item</button>
+            </div>
+          </div>
+        </div></div>
+
+        <!-- TABLE -->
+        <div class="cl-wrap mb10">
+          <table class="cl-tbl">
+            <thead><tr>
+              <th>Item</th>
+              <th class="ra" style="width:95px"># Amount</th>
+              <th class="ca" style="width:40px">✓</th>
+              <th>Remark</th>
+              <th style="width:30px"></th>
+            </tr></thead>
+            <tbody id="clBody"></tbody>
+          </table>
+        </div>
+        <!-- SUMMARY -->
+        <div class="cl-sum">
+          <div class="cl-sum-row" style="background:var(--surf2)">
+            <span class="cl-sum-lbl w6">Monthly Commitment</span>
+            <span class="cl-sum-val" id="clTotal">RM 0.00</span>
+          </div>
+          <div class="cl-sum-row">
+            <span class="cl-sum-lbl">Salary</span>
+            <input class="salary-in" type="number" id="clSalary" value="0" step="0.01" onchange="updateSalary(this.value)">
+          </div>
+          <div class="cl-sum-row">
+            <span class="cl-sum-lbl">Gross Income</span>
+            <span class="cl-sum-val" id="clGross">RM 0.00</span>
+          </div>
+          <div style="padding:8px 14px">
+            <div class="prog mb4"><div class="prog-fill" id="clBar" style="width:0%;background:var(--blue)"></div></div>
+            <div class="flex-b">
+              <span class="f11 t3" id="clPrgLbl">0 / 0 selesai</span>
+              <span class="f11 t3" id="clPaidLbl">Dibayar: RM 0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ LAPORAN -->
+      <div id="page-reports" class="page">
+        <!-- Print Header (visible on print only) -->
+        <div class="print-header" id="printHeader">
+          <div>
+            <p style="font-size:18px;font-weight:700;letter-spacing:-.3px">FinTrack Pro</p>
+            <p style="font-size:12px;color:#666" id="printSubtitle">Laporan Kewangan</p>
+          </div>
+          <div style="text-align:right">
+            <p style="font-size:12px;font-weight:600" id="printUser">—</p>
+            <p style="font-size:11px;color:#666" id="printDate">—</p>
+          </div>
+        </div>
+
+        <div class="no-print flex-b mb8">
+          <div class="tabs" style="margin-bottom:0;flex:1;margin-right:8px">
+            <button class="tab active" onclick="setRptTab('summary',this)">Ringkasan</button>
+            <button class="tab" onclick="setRptTab('detail',this)">Perincian</button>
+            <button class="tab" onclick="setRptTab('history',this)">Sejarah</button>
+          </div>
+          <button class="btn btn-sm" onclick="doPrint()"><i class="ti ti-printer"></i> Print</button>
+        </div>
+        <div id="rptContent"></div>
+      </div>
+
+      <!-- ④ MATLAMAT -->
+      <div id="page-goals" class="page">
+        <div class="sec-hdr mb8">
+          <span class="sec-title">Matlamat Kewangan</span>
+          <button class="btn btn-sm btn-p" onclick="openS('sAddGoal')"><i class="ti ti-plus"></i> Tambah</button>
+        </div>
+        <div id="goalsList"></div>
+      </div>
+
+      <!-- ⑤ CADANGAN -->
+      <div id="page-suggestions" class="page">
+        <div class="alert a-info mb12"><i class="ti ti-sparkles"></i><span>Analisis automatik berdasarkan data senarai semak bulan ini</span></div>
+        <div id="sugContent"></div>
+      </div>
+
+      <!-- ⑥ TETAPAN -->
+      <div id="page-settings" class="page">
+        <div class="sec-hdr mb8"><span class="sec-title">Profil Saya</span></div>
+        <div class="card mb12"><div class="cp">
+          <div class="fg"><label class="fl">Nama Penuh</label><input class="fi" type="text" id="stName"></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl">Mata Wang</label>
+              <select class="fi fi-sel" id="stCur"><option value="RM">RM</option><option value="USD">USD</option><option value="SGD">SGD</option></select>
+            </div>
+            <div class="fg"><label class="fl">Pendapatan Sasaran</label><input class="fi mono" type="number" id="stIncome"></div>
+          </div>
+          <button class="btn btn-p btn-block" onclick="saveProfile()"><i class="ti ti-device-floppy"></i> Simpan</button>
+        </div></div>
+        <div class="sec-hdr mb8"><span class="sec-title">Kategori Item</span></div>
+        <div class="card mb10" id="catListEl" style="overflow:hidden"></div>
+        <div class="card mb16"><div class="cp">
+          <div class="fr2">
+            <div class="fg" style="margin-bottom:0"><label class="fl">Nama Kategori</label><input class="fi" type="text" id="newCatN" placeholder="Nama baru"></div>
+            <div class="fg" style="margin-bottom:0;justify-content:flex-end"><label class="fl">&nbsp;</label>
+              <button class="btn btn-p" onclick="addCat()" style="height:40px"><i class="ti ti-plus"></i> Tambah</button>
+            </div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- ⑦ ADMIN PANEL -->
+      <div id="page-admin" class="page">
+        <!-- Tabs -->
+        <div class="tabs" id="adminTabs">
+          <button class="tab active" onclick="setAdminTab('pending',this)">
+            Permohonan <span class="badge bg-red" id="pendingCount" style="margin-left:4px">0</span>
+          </button>
+          <button class="tab" onclick="setAdminTab('database',this)">
+            Database Pengguna <span class="badge bg-gray" id="totalCount" style="margin-left:4px">0</span>
+          </button>
+        </div>
+
+        <!-- PENDING TAB -->
+        <div id="adminPending">
+          <div class="card" id="pendingList" style="overflow:hidden"></div>
+        </div>
+
+        <!-- DATABASE TAB -->
+        <div id="adminDatabase" style="display:none">
+          <div class="flex-b mb8">
+            <input class="fi" type="search" id="userSearch" placeholder="Cari nama, e-mel, IC..." oninput="renderUserDB()" style="flex:1;margin-right:8px;height:36px">
+            <button class="btn btn-sm btn-p" onclick="openS('sAddUser')"><i class="ti ti-user-plus"></i> Tambah</button>
+          </div>
+          <div class="card" id="usersList" style="overflow:hidden"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="nb active" onclick="showPg('dashboard',this,'Dashboard')"><i class="ti ti-home"></i><span>Utama</span></button>
+    <button class="nb" onclick="showPg('checklist',this,'Senarai Semak')"><i class="ti ti-checkbox"></i><span>Semak</span></button>
+    <button class="nb" onclick="showPg('reports',this,'Laporan')"><i class="ti ti-chart-bar"></i><span>Laporan</span></button>
+    <button class="nb" onclick="showPg('goals',this,'Matlamat')"><i class="ti ti-target"></i><span>Matlamat</span></button>
+    <button class="nb" onclick="showPg('suggestions',this,'Cadangan')"><i class="ti ti-bulb"></i><span>Cadangan</span></button>
+  </nav>
+  <button class="fab" onclick="openS('sAddCL')"><i class="ti ti-plus"></i></button>
+</div>
+
+<!-- DRAWER -->
+<div class="dr-ov" id="drOv" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dr-head">
+    <div class="dr-av" id="drAv">A</div>
+    <p style="font-size:14px;font-weight:600" id="drName">—</p>
+    <div id="drRoleBadge" style="margin-top:4px"></div>
+  </div>
+  <button class="dr-item" onclick="showPgDr('settings','Tetapan')"><i class="ti ti-settings"></i> Tetapan</button>
+  <button class="dr-item" id="drAdminBtn" style="display:none" onclick="showPgDr('admin','Panel Admin')"><i class="ti ti-shield-check"></i> Panel Superadmin</button>
+  <button class="dr-item danger" onclick="doLogout()"><i class="ti ti-logout"></i> Log Keluar</button>
+</div>
+
+<!-- ══ SHEETS ══════════════════════════ -->
+<!-- Month picker (global) -->
+<div class="sov" id="sMonth" onclick="if(event.target===this)closeS('sMonth')">
+  <div class="sheet"><div class="sh"></div>
+    <p class="s-title">Pilih Bulan & Tahun</p>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Bulan</label>
+        <select class="fi fi-sel" id="selM">
+          <option value="0">Januari</option><option value="1">Februari</option><option value="2">Mac</option>
+          <option value="3">April</option><option value="4">Mei</option><option value="5">Jun</option>
+          <option value="6">Julai</option><option value="7">Ogos</option><option value="8">September</option>
+          <option value="9">Oktober</option><option value="10">November</option><option value="11">Disember</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Tahun</label>
+        <select class="fi fi-sel" id="selY">
+          <option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-p btn-block" onclick="applyMonth()"><i class="ti ti-check"></i> Guna</button>
+  </div>
+</div>
+
+<!-- Add Checklist Item -->
+<div class="sov" id="sAddCL" onclick="if(event.target===this)closeS('sAddCL')">
+  <div class="sheet"><div class="sh"></div>
+    <p class="s-title">Tambah Item Komitmen</p>
+    <div class="fg"><label class="fl">Item <span style="color:var(--red)">*</span></label><input class="fi" type="text" id="clName" placeholder="Contoh: Sewa, Astro, Roadtax..."></div>
+    <div class="fg"><label class="fl">Amount (RM)</label><input class="fi mono" type="number" id="clAmt" placeholder="0.00" min="0" step="0.01"></div>
+    <div class="fg"><label class="fl">Remark (pilihan)</label><input class="fi" type="text" id="clRem" placeholder="Nota, keterangan..."></div>
+    <div class="fg"><label class="fl">Kategori (pilihan)</label>
+      <select class="fi fi-sel" id="clCat"><option value="">— Tiada —</option></select>
+    </div>
+    <div class="flex gap8">
+      <button class="btn" style="flex:1" onclick="closeS('sAddCL')">Batal</button>
+      <button class="btn btn-p" style="flex:2" onclick="saveCL()"><i class="ti ti-plus"></i> Tambah</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Excel -->
+<div class="sov" id="sImportXL" onclick="if(event.target===this)closeS('sImportXL')">
+  <div class="sheet"><div class="sh"></div>
+    <p class="s-title">Import dari Excel</p>
+    <div class="xl-dz" id="xlDz" ondragover="xlOver(event)" ondragleave="xlLeave(event)" ondrop="xlDrop(event)">
+      <input type="file" id="xlInput" accept=".xlsx,.xls,.csv" onchange="xlSelected(event)">
+      <i class="ti ti-file-spreadsheet"></i>
+      <p>Klik atau drag fail Excel di sini</p>
+      <span>.xlsx · .xls · .csv</span>
+    </div>
+    <div class="xl-fi" id="xlFI" style="display:none"><i class="ti ti-circle-check"></i><span id="xlFIText">—</span></div>
+    <div id="xlHint" style="display:none;margin-top:10px">
+      <div class="alert a-info mb8"><i class="ti ti-info-circle"></i><span>Pastikan ada kolum <strong>Item</strong> dan <strong>Amount</strong>. Kolum <strong>Remark</strong> adalah pilihan.</span></div>
+      <div class="fg" id="xlSheetWrap" style="display:none"><label class="fl">Pilih Sheet</label><select class="fi fi-sel" id="xlSheet" onchange="xlLoadSheet()"></select></div>
+    </div>
+    <div id="xlPrevWrap" style="display:none">
+      <div class="flex-b" style="margin:10px 0 6px">
+        <span class="f12 w5 t2" id="xlCount">0 baris</span>
+        <button class="btn btn-sm" onclick="xlSelAll()"><i class="ti ti-checkbox"></i> Pilih Semua</button>
+      </div>
+      <div class="xl-pw">
+        <table class="xl-pt">
+          <thead><tr>
+            <th style="width:28px;text-align:center"><div class="xchk on" id="xlAllChk" onclick="xlSelAll()" style="margin:0 auto"><i class="ti ti-check"></i></div></th>
+            <th>Item</th><th class="ra">Amount</th><th>Remark</th>
+          </tr></thead>
+          <tbody id="xlBody"></tbody>
+        </table>
+      </div>
+      <div style="background:var(--surf2);border-radius:var(--r8);padding:10px 12px;margin-top:10px">
+        <div class="fr2">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer"><input type="radio" name="xlMode" value="replace" id="xlReplace" checked> Ganti senarai</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer"><input type="radio" name="xlMode" value="append"> Tambah ke senarai</label>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap8" style="margin-top:14px">
+      <button class="btn" style="flex:1" onclick="xlReset();closeS('sImportXL')">Batal</button>
+      <button class="btn btn-p" style="flex:2" id="xlImportBtn" onclick="xlImport()" disabled><i class="ti ti-file-import"></i> Import Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Goal -->
+<div class="sov" id="sAddGoal" onclick="if(event.target===this)closeS('sAddGoal')">
+  <div class="sheet"><div class="sh"></div>
+    <p class="s-title">Tambah Matlamat</p>
+    <div class="fg"><label class="fl">Nama Matlamat</label><input class="fi" type="text" id="gName" placeholder="Contoh: Dana Kecemasan"></div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Sasaran (RM)</label><input class="fi mono" type="number" id="gTarget" placeholder="10000"></div>
+      <div class="fg"><label class="fl">Semasa (RM)</label><input class="fi mono" type="number" id="gCurrent" placeholder="0"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Tarikh Sasaran</label><input class="fi" type="date" id="gDate"></div>
+      <div class="fg"><label class="fl">Ikon</label>
+        <select class="fi fi-sel" id="gIcon">
+          <option value="ti-home">Rumah</option><option value="ti-car">Kereta</option>
+          <option value="ti-plane">Percutian</option><option value="ti-school">Pendidikan</option>
+          <option value="ti-shield">Kecemasan</option><option value="ti-pig-money">Pencen</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex gap8">
+      <button class="btn" style="flex:1" onclick="closeS('sAddGoal')">Batal</button>
+      <button class="btn btn-p" style="flex:2" onclick="saveGoal()"><i class="ti ti-plus"></i> Tambah</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User (Admin) -->
+<div class="sov" id="sAddUser" onclick="if(event.target===this)closeS('sAddUser')">
+  <div class="sheet"><div class="sh"></div>
+    <p class="s-title">Daftar Pengguna Baru</p>
+    <div class="reg-sec">
+      <p class="reg-sec-title">Maklumat Peribadi</p>
+      <div class="fg"><label class="fl">Nama Penuh <span style="color:var(--red)">*</span></label><input class="fi" type="text" id="uName" placeholder="Nama penuh mengikut IC"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">No. IC</label><input class="fi" type="text" id="uIC" placeholder="XXXXXX-XX-XXXX" maxlength="14" oninput="formatIC(this)" inputmode="numeric"></div>
+        <div class="fg"><label class="fl">No. Telefon</label><input class="fi" type="tel" id="uPhone" placeholder="01X-XXXXXXX"></div>
+      </div>
+    </div>
+    <div class="reg-sec">
+      <p class="reg-sec-title">Akaun</p>
+      <div class="fg"><label class="fl">E-mel <span style="color:var(--red)">*</span></label><input class="fi" type="email" id="uEmail" placeholder="email@domain.com"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Kata Laluan <span style="color:var(--red)">*</span></label><input class="fi" type="password" id="uPass" placeholder="Min 8 aksara"></div>
+        <div class="fg"><label class="fl">Peranan</label>
+          <select class="fi fi-sel" id="uRole"><option value="user">Pengguna</option><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="uErr"></p>
+    <div class="flex gap8">
+      <button class="btn" style="flex:1" onclick="closeS('sAddUser')">Batal</button>
+      <button class="btn btn-p" style="flex:2" onclick="saveUser()"><i class="ti ti-user-plus"></i> Daftar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════
+const MONTHS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const MSHORT=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'];
+const PIE_COLORS=['#1C1C1A','#25754A','#2155A3','#C0392B','#8A5C10','#5545A5','#1A6B58','#B8523A'];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let S={
+  user:null,
+  month:new Date().getMonth(),
+  year:new Date().getFullYear(),
+  clMonth:new Date().getMonth(),  // checklist page own month selector
+  clYear:new Date().getFullYear(),
+  charts:{},nid:300,rptTab:'summary',
+
+  checklist:[
+    {id:'c1',name:'Kereta',amount:570,checked:false,remark:'',cat:'Kenderaan',m:6,y:2025},
+    {id:'c2',name:'AIA',amount:147.98,checked:true,remark:'Hibah + medical card',cat:'Insurans',m:6,y:2025},
+    {id:'c3',name:'AIA',amount:101.44,checked:true,remark:'Medical card isteri',cat:'Insurans',m:6,y:2025},
+    {id:'c4',name:'Tekun',amount:50,checked:false,remark:'',cat:'Pinjaman',m:6,y:2025},
+    {id:'c5',name:'Shopee Pay',amount:311.23,checked:false,remark:'',cat:'Kredit',m:6,y:2025},
+    {id:'c6',name:'Internet VM',amount:0,checked:false,remark:'',cat:'Utiliti',m:6,y:2025},
+    {id:'c7',name:'Internet iPhone',amount:50,checked:true,remark:'',cat:'Utiliti',m:6,y:2025},
+    {id:'c8',name:'Internet Isteri',amount:50.30,checked:false,remark:'',cat:'Utiliti',m:6,y:2025},
+    {id:'c9',name:'Coway',amount:58,checked:true,remark:'',cat:'Utiliti',m:6,y:2025},
+    {id:'c10',name:'iPad',amount:145,checked:false,remark:'',cat:'Kredit',m:6,y:2025},
+    {id:'c11',name:'Susu anak',amount:100,checked:true,remark:'2 pack',cat:'Anak',m:6,y:2025},
+    {id:'c12',name:'Pampers anak',amount:54,checked:true,remark:'2 pack',cat:'Anak',m:6,y:2025},
+    {id:'c13',name:'Credit Card',amount:361.31,checked:false,remark:'',cat:'Kredit',m:6,y:2025},
+    {id:'c14',name:'Parking Zeva',amount:100,checked:false,remark:'',cat:'Kenderaan',m:6,y:2025},
+    {id:'c15',name:'Klinik',amount:150,checked:false,remark:'',cat:'Kesihatan',m:6,y:2025},
+    {id:'c16',name:'Hutang mak',amount:0,checked:false,remark:'',cat:'Lain-lain',m:6,y:2025},
+    // May data sample
+    {id:'c17',name:'Kereta',amount:570,checked:true,remark:'',cat:'Kenderaan',m:5,y:2025},
+    {id:'c18',name:'AIA',amount:147.98,checked:true,remark:'Hibah + medical card',cat:'Insurans',m:5,y:2025},
+    {id:'c19',name:'Internet iPhone',amount:50,checked:true,remark:'',cat:'Utiliti',m:5,y:2025},
+    {id:'c20',name:'Coway',amount:58,checked:true,remark:'',cat:'Utiliti',m:5,y:2025},
+    {id:'c21',name:'Susu anak',amount:100,checked:true,remark:'2 pack',cat:'Anak',m:5,y:2025},
+  ],
+  salary:{}, // keyed by "m-y"
+  goals:[
+    {id:'g1',name:'Dana Kecemasan',target:15000,current:8500,date:'2025-12-31',icon:'ti-shield'},
+    {id:'g2',name:'Rumah Impian',target:50000,current:12000,date:'2028-01-01',icon:'ti-home'},
+  ],
+  categories:['Kenderaan','Insurans','Pinjaman','Kredit','Utiliti','Anak','Kesihatan','Lain-lain'],
+  users:[
+    {id:'u1',name:'Super Admin',ic:'800101-14-0001',phone:'012-0000001',email:'super@fintrack.my',pass:'Super@123',role:'superadmin',status:'active'},
+    {id:'u2',name:'Ahmad Razif',ic:'900101-14-1234',phone:'012-3456789',email:'user@fintrack.my',pass:'User@123',role:'user',status:'active'},
+    {id:'u3',name:'Hafiz Rahman',ic:'950808-08-9012',phone:'013-1234567',email:'hafiz@fintrack.my',pass:'Hafiz@123',role:'user',status:'pending'},
+  ]
+};
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function fmt(n){return(S.user?.currency||'RM')+' '+Math.abs(n).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtS(n){return(S.user?.currency||'RM')+' '+(n>=1000?(n/1000).toFixed(1)+'k':n.toFixed(0));}
+function uid(){return 'x_'+(S.nid++);}
+function initials(n){return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();}
+function showErr(id,msg){const e=$(id);e.textContent=msg;e.style.display='block';}
+function hideErr(id){const e=$(id);if(e)e.style.display='none';}
+function destroyChart(k){if(S.charts[k]){S.charts[k].destroy();delete S.charts[k];}}
+function getSalaryKey(m,y){return `${m}-${y}`;}
+function getSalary(m,y){return S.salary[getSalaryKey(m,y)]||0;}
+function setSalary(m,y,v){S.salary[getSalaryKey(m,y)]=v;}
+function getCL(m,y){return S.checklist.filter(c=>c.m===m&&c.y===y);}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function switchAuth(tab){
+  $('tabLogin').classList.toggle('active',tab==='login');
+  $('tabReg').classList.toggle('active',tab==='register');
+  $('formLogin').style.display=tab==='login'?'block':'none';
+  $('formReg').style.display=tab==='register'?'block':'none';
+}
+async function doLogin(){
+  const email=$('lEmail').value.trim().toLowerCase(),pass=$('lPass').value;
+  hideErr('lErr');
+  if(!email||!pass){showErr('lErr','Sila isi e-mel dan kata laluan');return;}
+  showLoader('lBtn','Log Masuk...');
+  try{
+    await loadUsers(); // ambil data terkini dari Supabase
+  }catch(e){ /* fallback to cached S.users */ }
+  const u=S.users.find(u=>u.email.toLowerCase()===email&&u.pass===pass);
+  hideLoader('lBtn','<i class="ti ti-login"></i> Log Masuk');
+  if(!u){showErr('lErr','E-mel atau kata laluan tidak sah');return;}
+  if(u.status==='pending'){$('loginCard').style.display='none';$('pendingCard').style.display='block';return;}
+  if(u.status==='inactive'){showErr('lErr','Akaun dinyahaktifkan. Hubungi Superadmin.');return;}
+  S.user={id:u.id,name:u.name,email:u.email,role:u.role,currency:'RM',targetIncome:6000};
+  saveSession(S.user);
+  initApp();
+}
+async function doRegister(){
+  const name=$('rName').value.trim(),ic=$('rIC').value.trim(),phone=$('rPhone').value.trim();
+  const email=$('rEmail').value.trim().toLowerCase(),pass=$('rPass').value,pass2=$('rPass2').value;
+  const income=parseFloat($('rIncome').value)||5000,cur=$('rCur').value;
+  hideErr('rErr');
+  if(!name||!ic||!email||!pass){showErr('rErr','Sila isi semua maklumat wajib (*)');return;}
+  if(!validIC(ic)){showErr('rErr','Format No. IC tidak sah. Gunakan format XXXXXX-XX-XXXX');return;}
+  if(!validEmail(email)){showErr('rErr','Format e-mel tidak sah');return;}
+  if(pass!==pass2){showErr('rErr','Kata laluan tidak sepadan');return;}
+  if(pass.length<8){showErr('rErr','Kata laluan minimum 8 aksara');return;}
+  showLoader('rBtn','Mendaftar...');
+  // Ambil data terkini dari Supabase sebelum semak duplicate
+  try{ await loadUsers(); }catch(e){}
+  if(S.users.find(u=>u.email.toLowerCase()===email)){hideLoader('rBtn','<i class="ti ti-user-plus"></i> Hantar Permohonan');showErr('rErr','E-mel ini sudah didaftarkan. Sila gunakan e-mel lain.');return;}
+  if(S.users.find(u=>u.ic&&u.ic.replace(/-/g,'')===ic.replace(/-/g,''))){hideLoader('rBtn','<i class="ti ti-user-plus"></i> Hantar Permohonan');showErr('rErr','No. IC ini sudah didaftarkan.');return;}
+  const newUser={id:uid(),name,ic,phone,email,pass,role:'user',status:'pending',currency:cur,targetIncome:income,created_at:new Date().toISOString()};
+  try{
+    await insertUser(newUser);
+    S.users.push(newUser);
+  }catch(e){ hideLoader('rBtn','<i class="ti ti-user-plus"></i> Hantar Permohonan');showErr('rErr','Ralat pendaftaran. Cuba semula.');return; }
+  hideLoader('rBtn','<i class="ti ti-user-plus"></i> Hantar Permohonan');
+  $('loginCard').style.display='none';$('pendingCard').style.display='block';
+}
+function hidePending(){$('pendingCard').style.display='none';$('loginCard').style.display='block';switchAuth('login');}
+function doLogout(){
+  // Simpan data user semasa sebelum log keluar
+  saveState();
+  // Kosongkan data kewangan dari memory (jangan biar data user A tersisa untuk user B)
+  S.user=null;
+  S.checklist=[];S.salary={};S.goals=[];
+  S.categories=['Kenderaan','Insurans','Pinjaman','Kredit','Utiliti','Anak','Kesihatan','Lain-lain'];
+  Object.keys(S.charts).forEach(k=>destroyChart(k));
+  clearSession();
+  $('loginWrap').style.display='flex';$('appWrap').style.display='none';closeDrawer();
+  $('lEmail').value='';$('lPass').value='';hideErr('lErr');
+}
+
+// ══════════════════════════════════════
+// APP INIT
+// ══════════════════════════════════════
+async function initApp(){
+  $('loginWrap').style.display='none';$('appWrap').style.display='flex';
+  const now=new Date();
+  S.month=now.getMonth();S.year=now.getFullYear();
+  S.clMonth=now.getMonth();S.clYear=now.getFullYear();
+
+  // Load data kewangan user dari Supabase (cloud)
+  const saved = await loadUserData(S.user.id);
+  if(saved){
+    S.checklist  = saved.checklist  || [];
+    S.salary     = saved.salary     || {};
+    S.goals      = saved.goals      || [];
+    S.categories = saved.categories || S.categories;
+    S.nid        = saved.nid        || S.nid;
+    if(saved.currency)     S.user.currency     = saved.currency;
+    if(saved.targetIncome) S.user.targetIncome = saved.targetIncome;
+  } else {
+    S.checklist=[]; S.salary={}; S.goals=[];
+  }
+
+  $('selM').value=S.month;$('selY').value=S.year;
+  $('clMonthSel').value=S.clMonth;$('clYearSel').value=S.clYear;
+  const ini=initials(S.user.name);
+  ['hdrAv','sbAv','drAv'].forEach(id=>{const e=$(id);if(e)e.textContent=ini;});
+  $('sbName').textContent=S.user.name;$('drName').textContent=S.user.name;
+  const rMap={superadmin:'Super Admin',admin:'Administrator',user:'Pengguna'};
+  const rLabel=rMap[S.user.role]||'Pengguna';
+  $('sbRole').textContent=rLabel;
+  const rCls={superadmin:'bg-purple',admin:'bg-blue',user:'bg-green'};
+  $('drRoleBadge').innerHTML=`<span class="badge ${rCls[S.user.role]||'bg-gray'}">${rLabel}</span>`;
+  $('drAdminBtn').style.display=S.user.role==='superadmin'?'flex':'none';
+  const adminPage=$('page-admin');
+  if(adminPage) adminPage.style.display=['superadmin','admin'].includes(S.user.role)?'':'none';
+  buildSbNav();populateClCatSelect();renderAll();updateMonthLabel();
+}
+
+function buildSbNav(){
+  const pages=[
+    {id:'dashboard',icon:'ti-home',label:'Dashboard'},
+    {id:'checklist',icon:'ti-checkbox',label:'Senarai Semak'},
+    {id:'reports',icon:'ti-chart-bar',label:'Laporan'},
+    {id:'goals',icon:'ti-target',label:'Matlamat'},
+    {id:'suggestions',icon:'ti-bulb',label:'Cadangan'},
+    {id:'settings',icon:'ti-settings',label:'Tetapan'},
+  ];
+  if(S.user.role==='superadmin')pages.push({id:'admin',icon:'ti-shield-check',label:'Panel Admin'});
+  $('sbNav').innerHTML=pages.map((p,i)=>`
+    <button class="sbi${i===0?' active':''}" onclick="showPg('${p.id}',this,'${p.label}')" data-pg="${p.id}">
+      <i class="ti ${p.icon}"></i> ${p.label}
+    </button>`).join('');
+}
+function populateClCatSelect(){
+  const sel=$('clCat');if(!sel)return;
+  sel.innerHTML='<option value="">— Tiada —</option>'+S.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function showPg(pgId,btn,title){
+  // Guard — halang user biasa akses panel admin
+  if(pgId==='admin' && !['superadmin','admin'].includes(S.user?.role)) return;
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb,.sbi').forEach(b=>b.classList.remove('active'));
+  const pg=$('page-'+pgId);if(pg)pg.classList.add('active');
+  if(btn)btn.classList.add('active');
+  $('pgTitle').textContent=title||pgId;
+  const da=$('deskAddBtn');if(da)da.style.display=pgId==='checklist'?'inline-flex':'none';
+  if(pgId==='reports')renderReport();
+  if(pgId==='suggestions')renderSuggestions();
+  if(pgId==='settings')loadSettings();
+  if(pgId==='goals')renderGoals();
+  if(pgId==='admin')renderAdmin();
+  closeDrawer();
+}
+function showPgDr(pgId,title){
+  showPg(pgId,null,title);
+  document.querySelectorAll('.sbi').forEach(b=>{if(b.dataset.pg===pgId)b.classList.add('active');});
+}
+function openDrawer(){$('drawer').classList.add('open');$('drOv').classList.add('open');}
+function closeDrawer(){$('drawer').classList.remove('open');$('drOv').classList.remove('open');}
+function openS(id){document.getElementById(id).classList.add('open');}
+function closeS(id){document.getElementById(id).classList.remove('open');}
+function applyMonth(){
+  S.month=parseInt($('selM').value);S.year=parseInt($('selY').value);
+  updateMonthLabel();renderAll();closeS('sMonth');
+}
+function updateMonthLabel(){
+  const lbl=MSHORT[S.month]+' '+S.year;
+  $('mLabelMob').textContent=lbl;$('mLabelDesk').textContent=lbl;
+}
+function onCLMonthChange(){
+  S.clMonth=parseInt($('clMonthSel').value);
+  S.clYear=parseInt($('clYearSel').value);
+  renderChecklist();
+}
+
+// ══════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════
+function renderAll(){
+  renderDashboard();renderChecklist();
+}
+
+// ══════════════════════════════════════
+// DASHBOARD — based on checklist data
+// ══════════════════════════════════════
+function renderDashboard(){
+  const m=S.month+1,y=S.year;  // CL uses 1-based month
+  const items=getCL(m,y);
+  const total=items.reduce((s,c)=>s+(c.amount||0),0);
+  const paid=items.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0);
+  const unpaid=total-paid;
+  const sal=getSalary(m,y);
+  const gross=sal-total;
+  const pctPaid=total>0?(paid/total*100):0;
+
+  // Summary cards
+  $('sumStrip').innerHTML=`
+    <div class="sc"><p class="sl">Jumlah Komitmen</p><p class="sv">${fmt(total)}</p><p class="ss2">${items.length} item bulan ini</p></div>
+    <div class="sc"><p class="sl">Sudah Dibayar</p><p class="sv" style="color:var(--green)">${fmt(paid)}</p><p class="ss2">${pctPaid.toFixed(0)}% selesai</p></div>
+    <div class="sc"><p class="sl">Belum Dibayar</p><p class="sv" style="color:var(--red)">${fmt(unpaid)}</p><p class="ss2">${items.filter(c=>!c.checked).length} item tertunggak</p></div>
+    <div class="sc"><p class="sl">Gross Income</p><p class="sv" style="color:${gross>=0?'var(--blue)':'var(--red)'}">${gross<0?'-':''}${fmt(Math.abs(gross))}</p><p class="ss2">Gaji ${sal>0?fmt(sal):'belum diisi'}</p></div>`;
+
+  // Bar chart — 5 months commitment vs paid
+  const bLabels=[],bTotal=[],bPaid=[];
+  for(let i=4;i>=0;i--){
+    let mm=S.month-i,yy=S.year;
+    if(mm<0){mm+=12;yy--;}
+    bLabels.push(MSHORT[mm]);
+    const its=getCL(mm+1,yy);
+    bTotal.push(Math.round(its.reduce((s,c)=>s+(c.amount||0),0)));
+    bPaid.push(Math.round(its.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0)));
+  }
+  destroyChart('bar');
+  S.charts.bar=new Chart($('cBar'),{type:'bar',data:{labels:bLabels,datasets:[
+    {label:'Komitmen',data:bTotal,backgroundColor:'#1C1C1A22',borderColor:'#1C1C1A',borderWidth:1.5,borderRadius:3},
+    {label:'Dibayar',data:bPaid,backgroundColor:'#25754A33',borderColor:'#25754A',borderWidth:1.5,borderRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10,family:'DM Sans'},boxWidth:10,padding:8}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#6A6A64'}},y:{grid:{color:'#E4E4E0'},ticks:{callback:v=>fmtS(v),font:{size:10},color:'#6A6A64'}}}}});
+
+  // Donut — by category
+  const byCat={};
+  items.forEach(c=>{const cat=c.cat||'Lain-lain';byCat[cat]=(byCat[cat]||0)+(c.amount||0);});
+  const cats=Object.keys(byCat),vals=cats.map(c=>byCat[c]),tot=vals.reduce((s,v)=>s+v,0);
+  destroyChart('donut');
+  const ctx=$('cDonut');
+  if(cats.length){
+    S.charts.donut=new Chart(ctx,{type:'doughnut',data:{labels:cats,datasets:[{data:vals,backgroundColor:PIE_COLORS.slice(0,cats.length),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%'}});
+    $('donutLeg').innerHTML=cats.slice(0,5).map((c,i)=>`
+      <div class="flex gap6 mb4" style="min-width:0">
+        <span style="width:8px;height:8px;border-radius:50%;background:${PIE_COLORS[i]};flex-shrink:0;margin-top:3px"></span>
+        <div style="min-width:0;flex:1">
+          <p class="trunc w5" style="font-size:11px">${esc(c)}</p>
+          <p class="f10 t3">${fmt(vals[i])} · ${tot>0?((vals[i]/tot)*100).toFixed(0):0}%</p>
+        </div>
+      </div>`).join('');
+  } else {
+    $('donutLeg').innerHTML='<p class="f11 t3">Tiada data</p>';
+    ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height);
+  }
+
+  // Alerts
+  let alertHtml='';
+  if(unpaid>0&&items.length>0)alertHtml+=`<div class="alert a-warn"><i class="ti ti-alert-circle"></i><span>${items.filter(c=>!c.checked).length} item komitmen belum selesai — baki ${fmt(unpaid)}</span></div>`;
+  if(gross<0&&sal>0)alertHtml+=`<div class="alert a-danger"><i class="ti ti-trending-down"></i><span>Komitmen melebihi gaji sebanyak ${fmt(Math.abs(gross))}</span></div>`;
+  $('alertsSec').innerHTML=alertHtml;
+
+  // Pending items list
+  const pending=items.filter(c=>!c.checked);
+  $('pendingItems').innerHTML=pending.length?pending.map(c=>`
+    <div class="flex gap8" style="padding:10px 14px;border-bottom:1px solid var(--b1);background:var(--surf)">
+      <div class="chk" onclick="quickCheck('${c.id}')" style="flex-shrink:0"></div>
+      <div style="flex:1;min-width:0"><p class="f13 w5 trunc">${esc(c.name)}</p>${c.remark?`<p class="f11 t2">${esc(c.remark)}</p>`:''}</div>
+      <p class="f13 w6 mono" style="color:var(--red);flex-shrink:0">${c.amount>0?fmt(c.amount):'—'}</p>
+    </div>`).join(''):'<div style="text-align:center;padding:24px;color:var(--t3);font-size:13px"><i class="ti ti-circle-check" style="font-size:28px;display:block;margin-bottom:6px;color:var(--green)"></i>Semua item selesai! 🎉</div>';
+}
+
+// Quick check from dashboard
+function quickCheck(id){
+  const c=S.checklist.find(c=>c.id===id);if(c){c.checked=true;saveState();renderAll();}
+}
+
+// ══════════════════════════════════════
+// CHECKLIST PAGE
+// ══════════════════════════════════════
+function renderChecklist(){
+  const m=S.clMonth+1,y=S.clYear;  // clMonthSel uses 0-based
+  const items=getCL(m,y);
+  const total=items.reduce((s,c)=>s+(c.amount||0),0);
+  const paid=items.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0);
+  const done=items.filter(c=>c.checked).length;
+  const pct=items.length?done/items.length*100:0;
+  const sal=getSalary(m,y);
+  const gross=sal-total;
+
+  $('clBody').innerHTML=items.length?items.map(c=>`
+    <tr class="cl-row${c.checked?' done':''}" id="clr_${c.id}">
+      <td class="cl-td" style="max-width:130px;min-width:80px">
+        <span class="cl-name${c.checked?' struck':''}" title="${esc(c.name)}">${esc(c.name)}</span>
+        ${c.cat?`<br><span class="f10 t3">${esc(c.cat)}</span>`:''}
+      </td>
+      <td class="cl-td" style="text-align:right;width:95px">
+        <input class="cl-in" type="number" value="${c.amount||''}" placeholder="—" min="0" step="0.01" onchange="updateCLAmt('${c.id}',this.value)">
+      </td>
+      <td class="cl-td" style="text-align:center;width:40px">
+        <div class="chk${c.checked?' on':''}" onclick="toggleCL('${c.id}')">${c.checked?'<i class="ti ti-check"></i>':''}</div>
+      </td>
+      <td class="cl-td" style="min-width:80px;max-width:140px">
+        <input class="cl-rem-in" type="text" value="${esc(c.remark||'')}" placeholder="Remark..." onchange="updateCLRem('${c.id}',this.value)">
+      </td>
+      <td class="cl-td" style="width:30px;text-align:center">
+        <button class="btn btn-icon btn-sm btn-danger" onclick="delCL('${c.id}')"><i class="ti ti-x" style="font-size:11px"></i></button>
+      </td>
+    </tr>`).join(''):`<tr><td colspan="5"><div class="empty" style="padding:32px;text-align:center;color:var(--t3)"><i class="ti ti-clipboard" style="font-size:30px;display:block;margin-bottom:8px;opacity:.3"></i><p class="f13">Tiada item. Tambah atau import dari Excel.</p></div></td></tr>`;
+
+  $('clTotal').textContent=fmt(total);
+  $('clSalary').value=sal.toFixed(2);
+  $('clGross').textContent=(gross<0?'-':'')+fmt(Math.abs(gross));
+  $('clGross').style.color=gross>=0?'var(--blue)':'var(--red)';
+  $('clBar').style.width=pct+'%';
+  $('clPrgLbl').textContent=`${done} / ${items.length} selesai`;
+  $('clPaidLbl').textContent=`Dibayar: ${fmt(paid)}`;
+  // sync month selectors
+  $('clMonthSel').value=S.clMonth;
+  $('clYearSel').value=S.clYear;
+}
+function toggleCL(id){const c=S.checklist.find(c=>c.id===id);if(c){c.checked=!c.checked;saveState();renderChecklist();renderDashboard();}}
+function updateCLAmt(id,v){const c=S.checklist.find(c=>c.id===id);if(c){c.amount=parseFloat(v)||0;saveState();renderChecklist();renderDashboard();}}
+function updateCLRem(id,v){const c=S.checklist.find(c=>c.id===id);if(c){c.remark=v;saveState();}}
+function updateSalary(v){const m=S.clMonth+1,y=S.clYear;setSalary(m,y,parseFloat(v)||0);saveState();renderChecklist();renderDashboard();}
+function delCL(id){if(!confirm('Padam item?'))return;S.checklist=S.checklist.filter(c=>c.id!==id);saveState();renderChecklist();renderDashboard();}
+function saveCL(){
+  const name=$('clName').value.trim();
+  if(!name){alert('Sila masukkan nama item');return;}
+  const m=S.clMonth+1,y=S.clYear;
+  S.checklist.push({id:uid(),name,amount:parseFloat($('clAmt').value)||0,checked:false,remark:$('clRem').value.trim(),cat:$('clCat').value,m,y});
+  $('clName').value='';$('clAmt').value='';$('clRem').value='';$('clCat').value='';
+  saveState();closeS('sAddCL');renderChecklist();renderDashboard();
+}
+
+// ══════════════════════════════════════
+// EXCEL IMPORT
+// ══════════════════════════════════════
+let xlWB=null,xlRows=[];
+function xlOver(e){e.preventDefault();$('xlDz').classList.add('over');}
+function xlLeave(){$('xlDz').classList.remove('over');}
+function xlDrop(e){e.preventDefault();$('xlDz').classList.remove('over');const f=e.dataTransfer.files[0];if(f)xlRead(f);}
+function xlSelected(e){const f=e.target.files[0];if(f)xlRead(f);}
+function xlRead(file){
+  if(!/\.(xlsx|xls|csv)$/i.test(file.name)){alert('Sila muat naik .xlsx, .xls atau .csv');return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      xlWB=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      $('xlFI').style.display='flex';
+      $('xlFIText').textContent=`${file.name} · ${(file.size/1024).toFixed(1)} KB · ${xlWB.SheetNames.length} sheet`;
+      $('xlHint').style.display='block';
+      $('xlSheet').innerHTML=xlWB.SheetNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      $('xlSheetWrap').style.display=xlWB.SheetNames.length>1?'block':'none';
+      xlLoadSheet();
+    }catch(err){alert('Gagal membaca fail. Pastikan format betul.');}
+  };
+  r.readAsArrayBuffer(file);
+}
+function xlLoadSheet(){
+  const ws=xlWB.Sheets[$('xlSheet').value||xlWB.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(ws,{defval:''});
+  xlRows=raw.map((row,i)=>{
+    const keys=Object.keys(row);
+    const iK=keys.find(k=>/^item$/i.test(k.trim()))||keys[0]||'';
+    const aK=keys.find(k=>/^amount$|^amt$|^jumlah$|^harga$/i.test(k.trim()))||keys[1]||'';
+    const rK=keys.find(k=>/^remark$|^nota$|^note$|^keterangan$/i.test(k.trim()))||'';
+    const catK=keys.find(k=>/^category$|^kategori$|^cat$/i.test(k.trim()))||'';
+    return{_i:i,name:String(row[iK]||'').trim(),amount:parseFloat(String(row[aK]||'').replace(/[^0-9.]/g,''))||0,remark:String(rK?row[rK]||'':'').trim(),cat:String(catK?row[catK]||'':'').trim(),_sel:true};
+  }).filter(r=>r.name!=='');
+  xlRenderPrev();
+}
+function xlRenderPrev(){
+  $('xlCount').textContent=`${xlRows.length} baris dijumpai`;
+  $('xlPrevWrap').style.display=xlRows.length?'block':'none';
+  const allSel=xlRows.every(r=>r._sel);
+  const ac=$('xlAllChk');
+  ac.classList.toggle('on',allSel);ac.innerHTML=allSel?'<i class="ti ti-check"></i>':'';
+  $('xlBody').innerHTML=xlRows.map((r,i)=>`
+    <tr style="opacity:${r._sel?1:.4}">
+      <td style="text-align:center"><div class="xchk${r._sel?' on':''}" onclick="xlTogRow(${i})">${r._sel?'<i class="ti ti-check"></i>':''}</div></td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.name)}">${esc(r.name)}</td>
+      <td class="ra">${r.amount>0?r.amount.toFixed(2):'<span style="color:var(--t3)">—</span>'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--t2);font-size:11px">${esc(r.remark)||'<span style="color:var(--t3)">—</span>'}</td>
+    </tr>`).join('');
+  const sel=xlRows.filter(r=>r._sel).length;
+  const btn=$('xlImportBtn');btn.disabled=sel===0;
+  btn.innerHTML=`<i class="ti ti-file-import"></i> Import ${sel} Item`;
+}
+function xlTogRow(i){xlRows[i]._sel=!xlRows[i]._sel;xlRenderPrev();}
+function xlSelAll(){const a=xlRows.every(r=>r._sel);xlRows.forEach(r=>r._sel=!a);xlRenderPrev();}
+function xlImport(){
+  const toImport=xlRows.filter(r=>r._sel);if(!toImport.length)return;
+  const mode=document.querySelector('input[name="xlMode"]:checked').value;
+  const m=S.clMonth+1,y=S.clYear;
+  if(mode==='replace')S.checklist=S.checklist.filter(c=>!(c.m===m&&c.y===y));
+  toImport.forEach(r=>S.checklist.push({id:uid(),name:r.name,amount:r.amount,checked:false,remark:r.remark,cat:r.cat||'',m,y}));
+  xlReset();closeS('sImportXL');saveState();renderChecklist();renderDashboard();
+  showToast(`${toImport.length} item berjaya diimport!`);
+}
+function xlReset(){
+  xlWB=null;xlRows=[];$('xlInput').value='';
+  $('xlFI').style.display='none';$('xlHint').style.display='none';
+  $('xlPrevWrap').style.display='none';
+  const btn=$('xlImportBtn');btn.disabled=true;btn.innerHTML='<i class="ti ti-file-import"></i> Import Data';
+}
+
+// ══════════════════════════════════════
+// DOWNLOAD TEMPLATE EXCEL
+// ══════════════════════════════════════
+function downloadTemplate(){
+  const wb=XLSX.utils.book_new();
+  // Template headers + sample rows matching user's actual data
+  const data=[
+    ['Item','Amount','Remark','Category'],
+    ['Kereta',570,'','Kenderaan'],
+    ['AIA',147.98,'Hibah + medical card','Insurans'],
+    ['AIA',101.44,'Medical card isteri','Insurans'],
+    ['Tekun',50,'','Pinjaman'],
+    ['Shopee Pay',311.23,'','Kredit'],
+    ['Internet VM','','','Utiliti'],
+    ['Internet iPhone',50,'','Utiliti'],
+    ['Internet Isteri',50.30,'','Utiliti'],
+    ['Coway',58,'','Utiliti'],
+    ['iPad',145,'','Kredit'],
+    ['Susu anak',100,'2 pack','Anak'],
+    ['Pampers anak',54,'2 pack','Anak'],
+    ['Credit Card',361.31,'','Kredit'],
+    ['Parking Zeva',100,'','Kenderaan'],
+    ['Klinik',150,'','Kesihatan'],
+    ['Hutang mak','','','Lain-lain'],
+  ];
+  const ws=XLSX.utils.aoa_to_sheet(data);
+  // Column widths
+  ws['!cols']=[{wch:20},{wch:12},{wch:28},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws,'Monthly Commitment');
+  XLSX.writeFile(wb,'FinTrack_Template.xlsx');
+  showToast('Template Excel berjaya dimuat turun!');
+}
+
+// ══════════════════════════════════════
+// REPORTS — based on checklist
+// ══════════════════════════════════════
+function setRptTab(tab,btn){
+  S.rptTab=tab;
+  document.querySelectorAll('#page-reports .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');renderReport();
+}
+function renderReport(){
+  if(S.rptTab==='summary')rptSummary();
+  else if(S.rptTab==='detail')rptDetail();
+  else if(S.rptTab==='history')rptHistory();
+}
+function rptSummary(){
+  const m=S.month+1,y=S.year;
+  const items=getCL(m,y);
+  const total=items.reduce((s,c)=>s+(c.amount||0),0);
+  const paid=items.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0);
+  const unpaid=total-paid;
+  const sal=getSalary(m,y);
+  const gross=sal-total;
+  const pct=total>0?(paid/total*100):0;
+  // By category
+  const byCat={};
+  items.forEach(c=>{const cat=c.cat||'Lain-lain';if(!byCat[cat])byCat[cat]={total:0,paid:0,count:0};byCat[cat].total+=(c.amount||0);if(c.checked)byCat[cat].paid+=(c.amount||0);byCat[cat].count++;});
+  $('rptContent').innerHTML=`
+    <h2 class="print-only print-month" style="display:none">${MONTHS[S.month]} ${S.year}</h2>
+    <div class="ss mb12" style="grid-template-columns:repeat(2,1fr)">
+      <div class="sc"><p class="sl">Jumlah Komitmen</p><p class="sv">${fmt(total)}</p><p class="ss2">${items.length} item</p></div>
+      <div class="sc"><p class="sl">Dibayar</p><p class="sv" style="color:var(--green)">${fmt(paid)}</p><p class="ss2">${pct.toFixed(0)}%</p></div>
+      <div class="sc"><p class="sl">Belum Bayar</p><p class="sv" style="color:var(--red)">${fmt(unpaid)}</p><p class="ss2">${items.filter(c=>!c.checked).length} item</p></div>
+      <div class="sc"><p class="sl">Gross Income</p><p class="sv" style="color:${gross>=0?'var(--blue)':'var(--red)'}">${gross<0?'-':''}${fmt(Math.abs(gross))}</p><p class="ss2">Gaji: ${sal>0?fmt(sal):'—'}</p></div>
+    </div>
+    <div class="card mb12"><div class="cp" style="padding-bottom:8px">
+      <p class="f10 w6 t2" style="text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Progress Pembayaran</p>
+      <div class="flex-b mb4"><span class="f12">${fmt(paid)} daripada ${fmt(total)}</span><span class="f12 w6">${pct.toFixed(1)}%</span></div>
+      <div class="prog" style="height:8px"><div class="prog-fill" style="width:${pct}%;background:var(--green)"></div></div>
+    </div></div>
+    <div class="card" style="overflow:hidden">
+      <div class="cp" style="padding-bottom:0;padding-top:10px">
+        <p class="f10 w6 t2" style="text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Ringkasan Mengikut Kategori</p>
+      </div>
+      <table class="rpt-tbl">
+        <thead><tr><th>Kategori</th><th>Bil</th><th class="ra">Komitmen</th><th class="ra">Dibayar</th><th class="ra">Baki</th></tr></thead>
+        <tbody>
+          ${Object.entries(byCat).sort((a,b)=>b[1].total-a[1].total).map(([cat,d])=>`
+            <tr>
+              <td><span class="w5">${esc(cat)}</span></td>
+              <td class="t2">${d.count}</td>
+              <td class="ra">${fmt(d.total)}</td>
+              <td class="ra" style="color:var(--green)">${fmt(d.paid)}</td>
+              <td class="ra" style="color:${d.total-d.paid>0?'var(--red)':'var(--t3)'}">${fmt(d.total-d.paid)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+function rptDetail(){
+  const m=S.month+1,y=S.year;
+  const items=getCL(m,y);
+  $('rptContent').innerHTML=`
+    <h2 class="print-only print-month" style="display:none">${MONTHS[S.month]} ${S.year} — Perincian</h2>
+    <div class="card" style="overflow:hidden">
+      <table class="rpt-tbl">
+        <thead><tr><th>Item</th><th>Kategori</th><th class="ra">Amount</th><th style="text-align:center">Status</th><th>Remark</th></tr></thead>
+        <tbody>
+          ${items.length?items.map(c=>`
+            <tr>
+              <td><span class="w5 trunc" style="max-width:120px;display:block">${esc(c.name)}</span></td>
+              <td><span class="badge bg-gray f10">${esc(c.cat||'—')}</span></td>
+              <td class="ra">${c.amount>0?fmt(c.amount):'<span class="t3">—</span>'}</td>
+              <td style="text-align:center">${c.checked?'<span class="badge bg-green">✓ Selesai</span>':'<span class="badge bg-red">Belum</span>'}</td>
+              <td class="t2" style="font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.remark)||'—'}</td>
+            </tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--t3)">Tiada data untuk bulan ini</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+function rptHistory(){
+  // Show last 6 months
+  const rows=[];
+  for(let i=5;i>=0;i--){
+    let mm=S.month-i,yy=S.year;if(mm<0){mm+=12;yy--;}
+    const items=getCL(mm+1,yy);
+    const total=items.reduce((s,c)=>s+(c.amount||0),0);
+    const paid=items.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0);
+    const sal=getSalary(mm+1,yy);
+    rows.push({m:mm,y:yy,total,paid,unpaid:total-paid,sal,gross:sal-total,count:items.length});
+  }
+  $('rptContent').innerHTML=`
+    <h2 class="print-only print-month" style="display:none">Sejarah 6 Bulan</h2>
+    <div class="card mb12" style="overflow:hidden">
+      <table class="rpt-tbl">
+        <thead><tr><th>Bulan</th><th class="ra">Komitmen</th><th class="ra">Dibayar</th><th class="ra">Baki</th><th class="ra">Gross</th></tr></thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td class="w5">${MSHORT[r.m]} ${r.y}</td>
+              <td class="ra">${r.total>0?fmt(r.total):'<span class="t3">—</span>'}</td>
+              <td class="ra" style="color:var(--green)">${r.paid>0?fmt(r.paid):'<span class="t3">—</span>'}</td>
+              <td class="ra" style="color:${r.unpaid>0?'var(--red)':'var(--t3)'}">${r.unpaid>0?fmt(r.unpaid):'<span class="t3">—</span>'}</td>
+              <td class="ra" style="color:${r.gross>=0?'var(--blue)':'var(--red)'}">${r.sal>0?(r.gross<0?'-':'')+fmt(Math.abs(r.gross)):'<span class="t3">—</span>'}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card"><div class="cp"><div style="height:200px"><canvas id="cHistory" role="img" aria-label="Graf sejarah"></canvas></div></div></div>`;
+  setTimeout(()=>{
+    destroyChart('hist');
+    S.charts.hist=new Chart($('cHistory'),{type:'line',data:{labels:rows.map(r=>MSHORT[r.m]+"'"+String(r.y).slice(2)),datasets:[
+      {label:'Komitmen',data:rows.map(r=>Math.round(r.total)),borderColor:'#1C1C1A',tension:.4,fill:false,pointRadius:3},
+      {label:'Dibayar',data:rows.map(r=>Math.round(r.paid)),borderColor:'#25754A',tension:.4,fill:false,pointRadius:3,borderDash:[4,4]},
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10,family:'DM Sans'},boxWidth:10,padding:8}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#6A6A64'}},y:{grid:{color:'#E4E4E0'},ticks:{callback:v=>fmtS(v),font:{size:10},color:'#6A6A64'}}}}});
+  },50);
+}
+
+// ══════════════════════════════════════
+// PRINT
+// ══════════════════════════════════════
+function doPrint(){
+  // Update print header
+  $('printHeader').style.display='flex';
+  $('printSubtitle').textContent=`Laporan ${MONTHS[S.month]} ${S.year}`;
+  $('printUser').textContent=S.user.name;
+  $('printDate').textContent=`Dicetak: ${new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}`;
+  // Show print-only month heading in rpt content
+  document.querySelectorAll('.print-month').forEach(el=>el.style.display='block');
+  window.print();
+  // After print, hide again
+  setTimeout(()=>{
+    $('printHeader').style.display='none';
+    document.querySelectorAll('.print-month').forEach(el=>el.style.display='none');
+  },1000);
+}
+
+// ══════════════════════════════════════
+// GOALS
+// ══════════════════════════════════════
+function renderGoals(){
+  $('goalsList').innerHTML=S.goals.length?S.goals.map((g,i)=>{
+    const pct=Math.min((g.current/g.target)*100,100);
+    const rem=g.target-g.current;
+    const dL=Math.ceil((new Date(g.date)-new Date())/86400000);
+    const mL=Math.max(1,Math.ceil(dL/30));
+    return`<div class="goal-card">
+      <div class="flex gap10 mb10">
+        <div style="width:38px;height:38px;border-radius:var(--r8);background:var(--pbg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ${g.icon}" style="font-size:18px;color:var(--purple)"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="flex-b"><p class="w6 trunc f13">${esc(g.name)}</p>
+            <button class="btn btn-icon btn-sm btn-danger" onclick="delGoal('${g.id}')"><i class="ti ti-trash" style="font-size:12px"></i></button>
+          </div>
+          <p class="f11 t3">${dL>0?dL+' hari lagi':'Tamat'} · ${g.date}</p>
+        </div>
+      </div>
+      <div class="flex-b mb4"><span class="w6 f12" style="color:var(--purple)">${fmt(g.current)}</span><span class="f11 t3">${fmt(g.target)}</span></div>
+      <div class="prog mb8"><div class="prog-fill" style="width:${pct}%;background:var(--purple)"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div style="background:var(--surf2);border-radius:var(--r8);padding:8px"><p class="f10 t3">Baki</p><p class="w6 f12" style="color:var(--red)">${fmt(rem)}</p></div>
+        <div style="background:var(--surf2);border-radius:var(--r8);padding:8px"><p class="f10 t3">Perlu/bulan</p><p class="w6 f12" style="color:var(--purple)">${fmt(rem/mL)}</p></div>
+      </div>
+      <div class="flex gap8">
+        <input class="fi mono" type="number" id="gtop_${i}" placeholder="Topup RM" style="flex:1;height:34px;font-size:12px">
+        <button class="btn btn-sm btn-success" onclick="topupGoal('${g.id}',${i})"><i class="ti ti-plus"></i> Topup</button>
+      </div>
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:40px;color:var(--t3)"><i class="ti ti-target" style="font-size:34px;display:block;margin-bottom:8px;opacity:.3"></i><p class="f13">Belum ada matlamat. Tambah matlamat kewangan anda.</p></div>';
+}
+function topupGoal(id,i){const v=parseFloat($('gtop_'+i).value)||0;if(v<=0)return;const g=S.goals.find(g=>g.id===id);if(g){g.current=Math.min(g.current+v,g.target);saveState();renderGoals();}}
+function saveGoal(){
+  const g={id:uid(),name:$('gName').value.trim(),target:parseFloat($('gTarget').value)||0,current:parseFloat($('gCurrent').value)||0,date:$('gDate').value,icon:$('gIcon').value};
+  if(!g.name||g.target<=0){alert('Sila isi nama dan sasaran');return;}
+  S.goals.push(g);$('gName').value='';$('gTarget').value='';$('gCurrent').value='';saveState();closeS('sAddGoal');renderGoals();
+}
+function delGoal(id){if(!confirm('Padam matlamat?'))return;S.goals=S.goals.filter(g=>g.id!==id);saveState();renderGoals();}
+
+// ══════════════════════════════════════
+// SUGGESTIONS
+// ══════════════════════════════════════
+function renderSuggestions(){
+  const m=S.month+1,y=S.year;
+  const items=getCL(m,y);
+  const total=items.reduce((s,c)=>s+(c.amount||0),0);
+  const paid=items.filter(c=>c.checked).reduce((s,c)=>s+(c.amount||0),0);
+  const unpaid=total-paid;
+  const sal=getSalary(m,y);
+  const gross=sal-total;
+  const tips=[];
+  if(unpaid>0)tips.push({icon:'ti-alert-circle',cl:'bg-amber',bc:'var(--amber)',title:'Item Belum Diselesaikan',body:`${items.filter(c=>!c.checked).length} item komitmen belum ditanda selesai — jumlah ${fmt(unpaid)} masih tertunggak.`});
+  if(sal>0&&gross<0)tips.push({icon:'ti-trending-down',cl:'bg-red',bc:'var(--red)',title:'Komitmen Melebihi Gaji',body:`Jumlah komitmen ${fmt(total)} melebihi gaji ${fmt(sal)} sebanyak ${fmt(Math.abs(gross))}. Pertimbangkan untuk semak semula komitmen yang boleh ditangguhkan.`});
+  if(sal>0&&total/sal>0.7)tips.push({icon:'ti-alert-triangle',cl:'bg-amber',bc:'var(--amber)',title:'Nisbah Komitmen Tinggi',body:`Komitmen bulanan menyumbang ${(total/sal*100).toFixed(0)}% daripada gaji. Saranan pakar adalah tidak melebihi 50-60%.`});
+  // Most expensive items
+  const top=items.filter(c=>c.amount>0).sort((a,b)=>b.amount-a.amount).slice(0,3);
+  if(top.length)tips.push({icon:'ti-chart-bar',cl:'bg-blue',bc:'var(--blue)',title:'Komitmen Tertinggi',body:`3 komitmen tertinggi: ${top.map(c=>`<strong>${c.name}</strong> (${fmt(c.amount)})`).join(', ')}.`});
+  tips.push({icon:'ti-shield',cl:'bg-green',bc:'var(--green)',title:'Tips: Dana Kecemasan',body:'Pastikan simpan 3–6 bulan gaji sebagai dana kecemasan sebelum melabur dalam mana-mana instrumen.'});
+  $('sugContent').innerHTML=tips.map(t=>`
+    <div class="sug-card" style="border-left-color:${t.bc}">
+      <div class="flex gap10 mb8">
+        <div class="sug-icon ${t.cl}"><i class="ti ${t.icon}" style="font-size:17px"></i></div>
+        <p style="font-size:13px;font-weight:600;align-self:center">${t.title}</p>
+      </div>
+      <p style="font-size:12px;color:var(--t2);line-height:1.6">${t.body}</p>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════
+function loadSettings(){
+  $('stName').value=S.user.name||'';$('stCur').value=S.user.currency||'RM';$('stIncome').value=S.user.targetIncome||5000;renderCatList();
+}
+function saveProfile(){
+  S.user.name=$('stName').value.trim();S.user.currency=$('stCur').value;S.user.targetIncome=parseFloat($('stIncome').value)||5000;
+  const ini=initials(S.user.name);
+  ['hdrAv','sbAv','drAv'].forEach(id=>{const e=$(id);if(e)e.textContent=ini;});
+  $('sbName').textContent=S.user.name;$('drName').textContent=S.user.name;
+  saveSession(S.user);saveState();
+  showToast('Profil disimpan!');renderAll();
+}
+function renderCatList(){
+  $('catListEl').innerHTML=`<div class="cp" style="display:flex;flex-wrap:wrap;gap:6px">
+    ${S.categories.map(c=>`<div class="flex gap6" style="background:var(--surf2);border-radius:5px;padding:4px 8px;align-items:center">
+      <span class="f12 w5">${esc(c)}</span>
+      <button onclick="removeCat('${esc(c)}')" style="border:none;background:none;cursor:pointer;color:var(--t3);font-size:14px;line-height:1;padding:0">×</button>
+    </div>`).join('')}
+  </div>`;
+  populateClCatSelect();
+}
+function addCat(){const n=$('newCatN').value.trim();if(!n)return;if(!S.categories.includes(n))S.categories.push(n);$('newCatN').value='';saveState();renderCatList();}
+function removeCat(name){S.categories=S.categories.filter(c=>c!==name);saveState();renderCatList();}
+
+// ══════════════════════════════════════
+// ADMIN PANEL
+// ══════════════════════════════════════
+let currentAdminTab = 'pending';
+let currentDetailId = null;
+
+function setAdminTab(tab, btn){
+  currentAdminTab = tab;
+  document.querySelectorAll('#adminTabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  $('adminPending').style.display  = tab==='pending'  ? 'block' : 'none';
+  $('adminDatabase').style.display = tab==='database' ? 'block' : 'none';
+  if(tab==='database') renderUserDB();
+}
+
+function renderAdmin(){
+  // Double-check — pastikan hanya superadmin/admin boleh render panel ini
+  if(!S.user || !['superadmin','admin'].includes(S.user.role)) return;
+  const pending = S.users.filter(u=>u.status==='pending');
+  const active  = S.users.filter(u=>u.status!=='pending');
+  $('pendingCount').textContent = pending.length;
+  $('totalCount').textContent   = active.length;
+
+  $('pendingList').innerHTML = pending.length ? pending.map(u=>`
+    <div class="user-row">
+      <div class="user-av">${initials(u.name)}</div>
+      <div style="flex:1;min-width:0">
+        <p class="trunc w5 f13">${esc(u.name)}</p>
+        <p class="trunc f11 t2">${esc(u.email)} · IC: ${esc(u.ic||'—')} · ${esc(u.phone||'—')}</p>
+      </div>
+      <div class="flex gap6" style="flex-shrink:0">
+        <button class="btn btn-icon btn-sm" onclick="viewUser('${u.id}')" style="background:var(--bbg);color:var(--blue);border-color:transparent">
+          <i class="ti ti-eye" style="font-size:14px"></i>
+        </button>
+        <button class="btn btn-sm btn-success" onclick="approveUser('${u.id}')"><i class="ti ti-check"></i> Lulus</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectUser('${u.id}')"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:24px;color:var(--t3);font-size:13px"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:6px;opacity:.3"></i>Tiada permohonan baharu</div>';
+
+  if(currentAdminTab==='database') renderUserDB();
+}
+
+function renderUserDB(){
+  const search = ($('userSearch')?.value||'').toLowerCase();
+  const all = S.users.filter(u=>u.status!=='pending');
+  const filtered = search
+    ? all.filter(u=>(u.name||'').toLowerCase().includes(search)||(u.email||'').toLowerCase().includes(search)||(u.ic||'').toLowerCase().includes(search)||(u.phone||'').toLowerCase().includes(search))
+    : all;
+  const rCls={superadmin:'bg-purple',admin:'bg-blue',user:'bg-green'};
+  const rL={superadmin:'Super Admin',admin:'Admin',user:'Pengguna'};
+  const statCls={active:'bg-green',inactive:'bg-red'};
+  const statLbl={active:'Aktif',inactive:'Tidak Aktif'};
+  $('usersList').innerHTML = filtered.length ? filtered.map(u=>`
+    <div class="user-row" style="cursor:pointer" onclick="viewUser('${u.id}')">
+      <div class="user-av">${initials(u.name)}</div>
+      <div style="flex:1;min-width:0">
+        <p class="trunc w5 f13">${esc(u.name)}</p>
+        <p class="trunc f11 t2">${esc(u.email)}</p>
+        <p class="f10 t3">${esc(u.ic||'—')} · ${esc(u.phone||'—')}</p>
+      </div>
+      <div class="flex gap6" style="flex-shrink:0;flex-wrap:nowrap">
+        <span class="badge ${rCls[u.role]||'bg-gray'}">${rL[u.role]||u.role}</span>
+        <span class="badge ${statCls[u.status]||'bg-gray'}">${statLbl[u.status]||u.status}</span>
+        <i class="ti ti-chevron-right" style="font-size:15px;color:var(--t3)"></i>
+      </div>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:24px;color:var(--t3);font-size:13px">Tiada pengguna dijumpai</div>';
+}
+
+function viewUser(id){
+  const u = S.users.find(u=>u.id===id);
+  if(!u) return;
+  currentDetailId = id;
+  _pwVisible = false; // reset setiap kali buka detail baru
+  $('detAvatar').textContent = initials(u.name);
+  $('detName').textContent = u.name;
+  const rCls={superadmin:'bg-purple',admin:'bg-blue',user:'bg-green'};
+  const rL={superadmin:'Super Admin',admin:'Admin',user:'Pengguna'};
+  const statCls={active:'bg-green',inactive:'bg-red',pending:'bg-amber'};
+  const statLbl={active:'Aktif',inactive:'Tidak Aktif',pending:'Menunggu'};
+  $('detRoleBadge').innerHTML = `<span class="badge ${rCls[u.role]||'bg-gray'}">${rL[u.role]||u.role}</span>`;
+  $('detStatusBadge').innerHTML = `<span class="badge ${statCls[u.status]||'bg-gray'}">${statLbl[u.status]||u.status}</span>`;
+  const fields=[
+    {lbl:'Nama Penuh',  val:u.name  ||'—'},
+    {lbl:'No. IC',      val:u.ic    ||'—'},
+    {lbl:'E-mel',       val:u.email ||'—'},
+    {lbl:'No. Telefon', val:u.phone ||'—'},
+    {lbl:'Peranan',     val:rL[u.role]||u.role},
+    {lbl:'Status',      val:statLbl[u.status]||u.status},
+    {lbl:'ID Akaun',    val:u.id},
+    {lbl:'Kata Laluan', val:'••••••••'},
+  ];
+  $('detGrid').innerHTML = fields.slice(0,-1).map(f=>`
+    <div class="det-cell">
+      <p class="det-lbl">${f.lbl}</p>
+      <p class="det-val" title="${esc(String(f.val))}">${esc(String(f.val))}</p>
+    </div>`).join('') + `
+    <div class="det-cell">
+      <p class="det-lbl">Kata Laluan</p>
+      <div class="flex gap6" style="align-items:center">
+        <p class="det-val mono" id="detPwVal" style="flex:1;letter-spacing:2px">••••••••</p>
+        <button onclick="toggleShowPw('${u.id}')" id="detPwBtn"
+          style="border:none;background:none;cursor:pointer;color:var(--t3);padding:2px;flex-shrink:0;font-size:15px;line-height:1">
+          <i class="ti ti-eye" id="detPwIcon"></i>
+        </button>
+      </div>
+    </div>`;
+  const isSelf = u.id===S.user.id;
+  const isActive = u.status==='active';
+  $('detToggleBtn').style.display = isSelf?'none':'flex';
+  $('detToggleIcon').className = `ti ti-${isActive?'user-off':'user-check'}`;
+  $('detToggleIcon').style.color = isActive?'var(--amber)':'var(--green)';
+  $('detToggleLabel').textContent = isActive?'Nyah Aktif Akaun':'Aktif Semula Akaun';
+  $('detToggleSub').textContent = isActive?'Pengguna tidak boleh log masuk':'Benarkan pengguna log masuk semula';
+  document.querySelector('#sUserDetail .btn-danger').style.display = isSelf?'none':'flex';
+  openS('sUserDetail');
+}
+
+let _pwVisible = false;
+function toggleShowPw(id){
+  const u = S.users.find(u=>u.id===id);
+  if(!u) return;
+  _pwVisible = !_pwVisible;
+  $('detPwVal').textContent = _pwVisible ? u.pass : '••••••••';
+  $('detPwVal').style.letterSpacing = _pwVisible ? 'normal' : '2px';
+  $('detPwIcon').className = _pwVisible ? 'ti ti-eye-off' : 'ti ti-eye';
+  $('detPwBtn').style.color = _pwVisible ? 'var(--blue)' : 'var(--t3)';
+}
+
+async function toggleUserStatusFromDetail(){
+  const u=S.users.find(u=>u.id===currentDetailId);
+  if(!u||!confirm(`${u.status==='active'?'Nyah aktif':'Aktif semula'} akaun ${u.name}?`))return;
+  u.status=u.status==='active'?'inactive':'active';
+  try{ await updateUser(currentDetailId,{status:u.status}); }catch(e){}
+  closeS('sUserDetail');renderAdmin();
+  showToast(`Akaun ${u.name} ${u.status==='active'?'diaktifkan':'dinyahaktifkan'}.`);
+}
+
+async function deleteUserFromDetail(){
+  const u=S.users.find(u=>u.id===currentDetailId);if(!u)return;
+  if(!confirm(`⚠️ Padam terus akaun "${u.name}"?\n\nSemua data kewangan pengguna ini turut dipadam.\nTindakan ini TIDAK boleh dibatalkan.`))return;
+  await deleteUserDB(currentDetailId);
+  closeS('sUserDetail');renderAdmin();
+  showToast(`Akaun ${u.name} telah dipadam.`);
+}
+
+function openResetPw(id){
+  const u=S.users.find(u=>u.id===id);if(!u)return;
+  $('resetPwName').textContent=u.name;
+  $('resetPwEmail').textContent=u.email;
+  $('newPwInput').value='';$('newPwInput2').value='';
+  hideErr('resetPwErr');closeS('sUserDetail');openS('sResetPw');
+}
+
+async function doResetPw(){
+  const pw=$('newPwInput').value,pw2=$('newPwInput2').value;
+  hideErr('resetPwErr');
+  if(!pw){showErr('resetPwErr','Sila masukkan kata laluan baru');return;}
+  if(pw.length<8){showErr('resetPwErr','Kata laluan minimum 8 aksara');return;}
+  if(pw!==pw2){showErr('resetPwErr','Kata laluan tidak sepadan');return;}
+  const u=S.users.find(u=>u.id===currentDetailId);if(!u)return;
+  u.pass=pw;
+  try{ await updateUser(currentDetailId,{pass:pw}); }catch(e){}
+  closeS('sResetPw');showToast(`Kata laluan ${u.name} berjaya direset!`);
+}
+
+async function approveUser(id){const u=S.users.find(u=>u.id===id);if(!u||!confirm(`Lulus akaun ${u.name}?`))return;u.status='active';try{await updateUser(id,{status:'active'});}catch(e){}renderAdmin();showToast(`${u.name} diluluskan!`);}
+async function rejectUser(id){const u=S.users.find(u=>u.id===id);if(!u||!confirm(`Tolak dan buang permohonan ${u.name}?`))return;S.users=S.users.filter(u=>u.id!==id);try{await deleteUserDB(id);}catch(e){}renderAdmin();}
+async function saveUser(){
+  hideErr('uErr');
+  const u={id:uid(),name:$('uName').value.trim(),ic:$('uIC').value.trim(),phone:$('uPhone').value.trim(),email:$('uEmail').value.trim().toLowerCase(),pass:$('uPass').value,role:$('uRole').value,status:'active',created_at:new Date().toISOString()};
+  if(!u.name||!u.email||!u.pass){showErr('uErr','Sila isi semua maklumat wajib');return;}
+  if(u.ic&&!validIC(u.ic)){showErr('uErr','Format No. IC tidak sah. Gunakan format XXXXXX-XX-XXXX');return;}
+  if(!validEmail(u.email)){showErr('uErr','Format e-mel tidak sah');return;}
+  await loadUsers();
+  if(S.users.find(x=>x.email.toLowerCase()===u.email)){showErr('uErr','E-mel ini sudah didaftarkan. Sila gunakan e-mel lain.');return;}
+  if(u.ic&&S.users.find(x=>x.ic&&x.ic.replace(/-/g,'')===u.ic.replace(/-/g,''))){showErr('uErr','No. IC ini sudah didaftarkan.');return;}
+  try{ await insertUser(u); S.users.push(u); }catch(e){showErr('uErr','Ralat menyimpan. Cuba semula.');return;}
+  ['uName','uIC','uPhone','uEmail','uPass'].forEach(id=>$(id).value='');
+  closeS('sAddUser');renderAdmin();showToast(`${u.name} berjaya ditambah!`);
+}
+
+
+// ══════════════════════════════════════
+// PERSISTENCE — JSONBin.io (Live Cloud)
+// Data sync antara semua device & browser
+// ══════════════════════════════════════
+
+const JB_KEY     = '$2a$10$miC3IFAab3imrjdxKQ7zYOH9uKUiBDRkgxUtYj2gXVG/dp7Q4ZEPC';
+const JB_BASE    = 'https://api.jsonbin.io/v3';
+const SESSION_KEY = 'ft_session_v3';
+const LS_CACHE    = 'ft_cache_v3';  // cache offline
+
+// Bin IDs — akan auto-create bila pertama kali bukak
+let BIN_USERS = '';
+let BIN_DATA  = '';
+
+// ── localStorage cache helpers ───────────────────────────
+function cacheGet(){ try{ const r=localStorage.getItem(LS_CACHE); return r?JSON.parse(r):{}; }catch(e){ return {}; } }
+function cacheSet(obj){ try{ localStorage.setItem(LS_CACHE,JSON.stringify(obj)); }catch(e){} }
+function lsUserKey(uid){ return `ft_udata_${uid}`; }
+
+// ── JSONBin REST helper ──────────────────────────────────
+async function jbFetch(path, opts={}){
+  const res = await fetch(JB_BASE + path, {
+    headers:{
+      'Content-Type': 'application/json',
+      'X-Master-Key': JB_KEY,
+      'X-Bin-Versioning': 'false',
+      ...(opts.headers||{})
+    },
+    ...opts
+  });
+  if(!res.ok){ const t=await res.text(); throw new Error(t); }
+  return res.json();
+}
+
+// ── Setup: create bins kalau belum ada ──────────────────
+async function jbSetup(){
+  const cache = cacheGet();
+  BIN_USERS = cache.binUsers || '';
+  BIN_DATA  = cache.binData  || '';
+
+  // Create users bin kalau belum ada
+  if(!BIN_USERS){
+    try{
+      const superAdmin = {
+        id:'superadmin_001', name:'Super Admin', ic:'800101-14-0001',
+        phone:'012-0000001', email:'super@fintrack.my', pass:'Super@123',
+        role:'superadmin', status:'active', created_at: new Date().toISOString()
+      };
+      const r = await jbFetch('/b', {
+        method:'POST',
+        headers:{'X-Bin-Name':'ft_users','X-Private':'false'},
+        body: JSON.stringify([superAdmin])
+      });
+      BIN_USERS = r.metadata.id;
+      S.users = [superAdmin];
+      cacheSet({...cacheGet(), binUsers: BIN_USERS});
+      console.log('✅ Users bin created:', BIN_USERS);
+    }catch(e){ console.warn('jbSetup users bin failed:', e.message); }
+  }
+
+  // Create userdata bin kalau belum ada
+  if(!BIN_DATA){
+    try{
+      const r = await jbFetch('/b', {
+        method:'POST',
+        headers:{'X-Bin-Name':'ft_userdata','X-Private':'false'},
+        body: JSON.stringify({})
+      });
+      BIN_DATA = r.metadata.id;
+      cacheSet({...cacheGet(), binData: BIN_DATA});
+      console.log('✅ Data bin created:', BIN_DATA);
+    }catch(e){ console.warn('jbSetup data bin failed:', e.message); }
+  }
+}
+
+// ── LOAD USERS ──────────────────────────────────────────
+async function loadUsers(){
+  if(!BIN_USERS){ await jbSetup(); return; }
+  try{
+    const r = await jbFetch(`/b/${BIN_USERS}/latest`);
+    const arr = r.record;
+    if(Array.isArray(arr)){ S.users = arr; }
+    // Update local cache
+    cacheSet({...cacheGet(), usersData: arr});
+  }catch(e){
+    console.warn('loadUsers cloud failed, using cache:', e.message);
+    // Fallback ke cache
+    const c = cacheGet();
+    if(c.usersData && Array.isArray(c.usersData)) S.users = c.usersData;
+  }
+}
+
+// ── SAVE USERS (update bin) ──────────────────────────────
+async function saveUsers(){
+  cacheSet({...cacheGet(), usersData: S.users});
+  if(!BIN_USERS) return;
+  try{
+    await jbFetch(`/b/${BIN_USERS}`, {
+      method:'PUT',
+      body: JSON.stringify(S.users)
+    });
+  }catch(e){ console.warn('saveUsers cloud failed (cached locally):', e.message); }
+}
+
+// ── USER CRUD (langsung update S.users + cloud) ──────────
+async function insertUser(u){
+  S.users.push(u);
+  await saveUsers();
+}
+async function updateUser(id, fields){
+  const idx = S.users.findIndex(u=>u.id===id);
+  if(idx>=0) Object.assign(S.users[idx], fields);
+  await saveUsers();
+}
+async function deleteUserDB(id){
+  S.users = S.users.filter(u=>u.id!==id);
+  await saveUsers();
+  // Padam data kewangan user
+  if(BIN_DATA){
+    try{
+      const r = await jbFetch(`/b/${BIN_DATA}/latest`);
+      const all = r.record || {};
+      delete all[id];
+      await jbFetch(`/b/${BIN_DATA}`,{method:'PUT',body:JSON.stringify(all)});
+    }catch(e){}
+  }
+  try{ localStorage.removeItem(lsUserKey(id)); }catch(e){}
+}
+
+// ── LOAD USER FINANCIAL DATA ─────────────────────────────
+async function loadUserData(uid){
+  // Cuba dari cloud dulu
+  if(BIN_DATA){
+    try{
+      const r = await jbFetch(`/b/${BIN_DATA}/latest`);
+      const all = r.record || {};
+      if(all[uid]){
+        // Update local cache
+        try{ localStorage.setItem(lsUserKey(uid), JSON.stringify(all[uid])); }catch(e){}
+        return all[uid];
+      }
+    }catch(e){ console.warn('loadUserData cloud failed, using cache:', e.message); }
+  }
+  // Fallback localStorage
+  try{ const r=localStorage.getItem(lsUserKey(uid)); if(r) return JSON.parse(r); }catch(e){}
+  return null;
+}
+
+// ── SAVE USER FINANCIAL DATA ─────────────────────────────
+async function saveState(){
+  if(!S.user) return;
+  const payload = {
+    checklist:    S.checklist,
+    salary:       S.salary,
+    goals:        S.goals,
+    categories:   S.categories,
+    nid:          S.nid,
+    currency:     S.user.currency,
+    targetIncome: S.user.targetIncome,
+    updated_at:   new Date().toISOString()
+  };
+  // Simpan ke localStorage sentiasa (offline cache)
+  try{ localStorage.setItem(lsUserKey(S.user.id), JSON.stringify(payload)); }catch(e){}
+  // Sync ke cloud
+  if(BIN_DATA){
+    try{
+      const r = await jbFetch(`/b/${BIN_DATA}/latest`);
+      const all = r.record || {};
+      all[S.user.id] = payload;
+      await jbFetch(`/b/${BIN_DATA}`,{method:'PUT',body:JSON.stringify(all)});
+    }catch(e){ console.warn('saveState cloud failed (saved locally):', e.message); }
+  }
+}
+
+// ── SESSION ──────────────────────────────────────────────
+function saveSession(user){
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({id:user.id})); }catch(e){}
+}
+function loadSession(){
+  try{ const r=localStorage.getItem(SESSION_KEY); return r?JSON.parse(r):null; }catch(e){ return null; }
+}
+function clearSession(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+}
+
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg, loading=false){
+  // Buang toast lama
+  document.querySelectorAll('.ft-toast').forEach(t=>t.remove());
+  const t=document.createElement('div');
+  t.className='ft-toast';
+  t.style.cssText='position:fixed;bottom:calc(var(--nav)+16px);left:50%;transform:translateX(-50%);background:#1C1C1A;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:99;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap;transition:opacity .3s';
+  const icon = loading
+    ? '<span style="width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite"></span>'
+    : '<i class="ti ti-circle-check" style="color:#6EE7A0;font-size:16px"></i>';
+  t.innerHTML=`${icon}${msg}`;
+  document.body.appendChild(t);
+  if(!loading) setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},3000);
+  return t;
+}
+
+function showLoader(btnId, label){
+  const b=$(btnId);if(b){b.disabled=true;b.innerHTML='<span style="width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite"></span> '+label;}
+}
+function hideLoader(btnId, html){
+  const b=$(btnId);if(b){b.disabled=false;b.innerHTML=html;}
+}
+
+// ══════════════════════════════════════
+// IC & EMAIL HELPERS
+// ══════════════════════════════════════
+function formatIC(input){
+  let val = input.value.replace(/\D/g,'');
+  if(val.length>6)  val = val.slice(0,6) + '-' + val.slice(6);
+  if(val.length>9)  val = val.slice(0,9) + '-' + val.slice(9);
+  input.value = val.slice(0,14);
+}
+function validIC(ic){ return /^\d{6}-\d{2}-\d{4}$/.test(ic.trim()); }
+function validEmail(email){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()); }
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+const _n=new Date();
+$('selM').value=_n.getMonth();$('selY').value=_n.getFullYear();
+$('clMonthSel').value=_n.getMonth();$('clYearSel').value=_n.getFullYear();
+$('gDate').value=(_n.getFullYear()+1)+'-12-31';
+
+// Auto-login + setup JSONBin
+(async function(){
+  // Setup JSONBin bins (create kalau belum ada, load IDs dari cache)
+  await jbSetup();
+  // Load users dari cloud
+  await loadUsers();
+  // Semak session
+  const sess = loadSession();
+  if(!sess) return;
+  const u = S.users.find(u=>u.id===sess.id && u.status==='active');
+  if(u){
+    S.user = {id:u.id, name:u.name, email:u.email, role:u.role, currency:'RM', targetIncome:6000};
+    await initApp();
+  }
+})();
+
+</script>
+<!-- User Detail Sheet -->
+<div class="sov" id="sUserDetail" onclick="if(event.target===this)closeS('sUserDetail')">
+  <div class="sheet">
+    <div class="sh"></div>
+    <p class="s-title">Detail Pengguna</p>
+
+    <!-- Avatar + name -->
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surf2);border-radius:var(--r12);margin-bottom:14px">
+      <div id="detAvatar" style="width:48px;height:48px;border-radius:50%;background:#1C1C1A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0">A</div>
+      <div style="min-width:0">
+        <p class="w6 f15 trunc" id="detName">—</p>
+        <div id="detRoleBadge" style="margin-top:3px"></div>
+      </div>
+      <div id="detStatusBadge" style="margin-left:auto;flex-shrink:0"></div>
+    </div>
+
+    <!-- Info grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--b1);border-radius:var(--r12);overflow:hidden;margin-bottom:14px" id="detGrid"></div>
+
+    <!-- Actions -->
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-block" onclick="openResetPw(currentDetailId)" style="justify-content:flex-start;gap:10px">
+        <i class="ti ti-key" style="font-size:17px;color:var(--amber)"></i>
+        <div style="text-align:left">
+          <p class="w5 f13">Reset Kata Laluan</p>
+          <p class="f11 t3">Tetapkan kata laluan baru untuk pengguna ini</p>
+        </div>
+      </button>
+      <button class="btn btn-block" id="detToggleBtn" onclick="toggleUserStatusFromDetail()" style="justify-content:flex-start;gap:10px">
+        <i class="ti ti-user-off" id="detToggleIcon" style="font-size:17px;color:var(--amber)"></i>
+        <div style="text-align:left">
+          <p class="w5 f13" id="detToggleLabel">Nyah Aktif Akaun</p>
+          <p class="f11 t3" id="detToggleSub">Pengguna tidak boleh log masuk</p>
+        </div>
+      </button>
+      <button class="btn btn-block btn-danger" onclick="deleteUserFromDetail()" style="justify-content:flex-start;gap:10px">
+        <i class="ti ti-trash" style="font-size:17px"></i>
+        <div style="text-align:left">
+          <p class="w5 f13">Padam Akaun</p>
+          <p class="f11" style="color:var(--red);opacity:.8">Tindakan tidak boleh dibatalkan</p>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Sheet -->
+<div class="sov" id="sResetPw" onclick="if(event.target===this)closeS('sResetPw')">
+  <div class="sheet">
+    <div class="sh"></div>
+    <p class="s-title">Reset Kata Laluan</p>
+    <div class="alert a-warn mb12">
+      <i class="ti ti-alert-triangle"></i>
+      <span>Kata laluan baru akan ditetapkan serta-merta. Maklumkan kepada pengguna selepas reset.</span>
+    </div>
+    <div style="background:var(--surf2);border-radius:var(--r8);padding:10px 12px;margin-bottom:14px">
+      <p class="f11 t3">Pengguna</p>
+      <p class="w6 f13" id="resetPwName">—</p>
+      <p class="f11 t2" id="resetPwEmail">—</p>
+    </div>
+    <div class="fg">
+      <label class="fl">Kata Laluan Baru <span style="color:var(--red)">*</span></label>
+      <input class="fi" type="password" id="newPwInput" placeholder="Min 8 aksara">
+    </div>
+    <div class="fg">
+      <label class="fl">Sahkan Kata Laluan <span style="color:var(--red)">*</span></label>
+      <input class="fi" type="password" id="newPwInput2" placeholder="Ulang kata laluan baru">
+    </div>
+    <p class="err" id="resetPwErr"></p>
+    <div class="flex gap8" style="margin-top:4px">
+      <button class="btn" style="flex:1" onclick="closeS('sResetPw')">Batal</button>
+      <button class="btn btn-p" style="flex:2" onclick="doResetPw()"><i class="ti ti-key"></i> Reset Kata Laluan</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
